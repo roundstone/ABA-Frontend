@@ -360,6 +360,37 @@ class AuthRemoteRepository implements AuthRepository {
   }
 
   @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    if (newPassword == currentPassword) {
+      throw const ApiError(
+        success: false,
+        statusCode: 400,
+        message: 'New password must be different from your current password.',
+      );
+    }
+    try {
+      final token = _prefs?.getString(_tokenKey);
+      await _dio.post(
+        ApiEndpoints.auth.changePassword,
+        data: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+          'confirm_password': confirmPassword,
+        },
+        options: token != null
+            ? Options(headers: {'Authorization': 'Bearer $token'})
+            : null,
+      );
+    } on DioException catch (e) {
+      throw ApiError.fromDio(e);
+    }
+  }
+
+  @override
   Future<String?> refreshToken() async {
     final refreshToken = _prefs?.getString(_refreshKey);
     if (refreshToken == null || refreshToken.isEmpty) {

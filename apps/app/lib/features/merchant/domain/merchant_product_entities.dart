@@ -92,11 +92,12 @@ class MerchantProduct {
               ]);
 
     return {
-      if (categoryId != null) 'categoryId': categoryId,
-      if (subcategoryId != null) 'subcategoryId': subcategoryId,
+      if (categoryId != null && categoryId! >= 1) 'categoryId': categoryId,
+      if (subcategoryId != null && subcategoryId! >= 1)
+        'subcategoryId': subcategoryId,
       'name': name.trim(),
       if (description.trim().isNotEmpty) 'description': description.trim(),
-      if (brandId != null) 'brandId': brandId,
+      if (brandId != null && brandId! >= 1) 'brandId': brandId,
       'baseCostPrice': costPrice.toStringAsFixed(2),
       'baseSellingPrice': price.toStringAsFixed(2),
       'baseUnitOfMeasurement': baseUnitOfMeasurement.isNotEmpty ? baseUnitOfMeasurement : 'piece',

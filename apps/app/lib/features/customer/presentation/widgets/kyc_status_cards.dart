@@ -7,8 +7,13 @@ import '../../../../core/theme/app_typography.dart';
 import '../../domain/kyc_models.dart';
 
 class KycStatusCard extends StatelessWidget {
-  const KycStatusCard({super.key, required this.profile});
+  const KycStatusCard({
+    super.key,
+    required this.profile,
+    this.onResubmitVerification,
+  });
   final KycProfile? profile;
+  final VoidCallback? onResubmitVerification;
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +88,9 @@ class KycStatusCard extends StatelessWidget {
               ),
             ],
           ),
-          if (profile?.rejectionReason != null &&
-              profile!.rejectionReason!.trim().isNotEmpty) ...[
+          if (profile?.isRejected == true ||
+              (profile?.rejectionReason != null &&
+                  profile!.rejectionReason!.trim().isNotEmpty)) ...[
             const SizedBox(height: AppSpacing.sm),
             Container(
               width: double.infinity,
@@ -94,12 +100,40 @@ class KycStatusCard extends StatelessWidget {
                 borderRadius: AppSpacing.borderRadiusMD,
                 border: Border.all(color: AppColors.error.withAlpha(70)),
               ),
-              child: Text(
-                'Rejection reason: ${profile!.rejectionReason}',
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.error,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    profile?.rejectionReason?.trim().isNotEmpty == true
+                        ? 'Rejection reason: ${profile!.rejectionReason}'
+                        : 'Your KYC application was rejected. Please review and correct your details below.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Next steps: 1) Update your details below, 2) Tap "Save profile", then 3) Tap "Resubmit for review".',
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? Colors.white70 : AppColors.onBackground,
+                    ),
+                  ),
+                  if (onResubmitVerification != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: AppColors.primary,
+                      ),
+                      icon: const Icon(Icons.edit_document, size: 16),
+                      label: const Text('Update NIN / Verification Details'),
+                      onPressed: onResubmitVerification,
+                    ),
+                  ],
+                ],
               ),
             ),
           ],

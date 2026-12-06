@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/router/router_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../application/auth_providers.dart';
 import '../domain/auth_entities.dart';
+import 'widgets/auth_error_banner.dart';
 
 /// Shared Login Screen for both Customer and Merchant roles.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -48,6 +50,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  String? get _redirectTarget {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['redirect'];
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _submit() async {
     ref.read(authStateProvider.notifier).clearError();
     final identifier = _identifierController.text.trim();
@@ -73,7 +83,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (success && mounted) {
       final user = ref.read(currentUserProvider);
-      if (_isMerchant || user?.isMerchant == true) {
+      final isMerchant = _isMerchant || user?.isMerchant == true;
+      final redirect = _redirectTarget;
+      if (isSafePostAuthRedirect(redirect, isMerchant: isMerchant)) {
+        context.go(redirect!);
+      } else if (isMerchant) {
         context.go('/merchant');
       } else {
         context.go('/home');
@@ -154,26 +168,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 if (authState.errorMessage != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withAlpha(20),
-                      borderRadius: AppSpacing.borderRadiusMD,
-                      border: Border.all(color: AppColors.error.withAlpha(60)),
-                    ),
-                    child: Text(
-                      authState.errorMessage!,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.error,
-                      ),
-                    ),
+                  AuthErrorBanner(
+                    title: 'Sign-in failed',
+                    message: authState.errorMessage!,
+                    onDismiss: () =>
+                        ref.read(authStateProvider.notifier).clearError(),
                   ),
                 AppTextField(
                   label: identifierLabel,
                   hintText: identifierHint,
                   controller: _identifierController,
                   keyboardType: TextInputType.emailAddress,
+                  minLines: 1,
+                  maxLines: 2,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.username, AutofillHints.email],
                   prefixIcon: const HugeIcon(
                     icon: HugeIcons.strokeRoundedMail01,
                     color: AppColors.grey,
@@ -243,11 +254,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
 
                     TextButton(
-                      onPressed: () => context.go(
-                        _isMerchant
-                            ? '/merchants/onboarding'
-                            : '/register/customer',
-                      ),
+                      onPressed: () {
+                        if (_isMerchant) {
+                          context.go('/merchants/onboarding');
+                        } else {
+                          final redirect = _redirectTarget;
+                          final suffix = (redirect != null && redirect.isNotEmpty)
+                              ? '?redirect=${Uri.encodeComponent(redirect)}'
+                              : '';
+                          context.go('/register/customer$suffix');
+                        }
+                      },
                       child: Text(
                         _isMerchant ? 'Apply Now' : 'Sign Up',
                         style: AppTypography.bodySmall.copyWith(

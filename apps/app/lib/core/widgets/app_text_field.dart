@@ -15,12 +15,17 @@ class AppTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
   final int maxLines;
+  final int? minLines;
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final bool enabled;
   final bool readOnly;
   final String? errorText;
   final AutovalidateMode? autovalidateMode;
+  final TextInputAction? textInputAction;
+  final bool autocorrect;
+  final bool enableSuggestions;
+  final Iterable<String>? autofillHints;
 
   const AppTextField({
     super.key,
@@ -34,12 +39,17 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.onChanged,
     this.maxLines = 1,
+    this.minLines,
     this.maxLength,
     this.inputFormatters,
     this.enabled = true,
     this.readOnly = false,
     this.errorText,
     this.autovalidateMode,
+    this.textInputAction,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
+    this.autofillHints,
   });
 
   @override
@@ -82,12 +92,17 @@ class AppTextField extends StatelessWidget {
           obscureText: obscureText,
           validator: validator,
           onChanged: onChanged,
-          maxLines: maxLines,
+          maxLines: obscureText ? 1 : maxLines,
+          minLines: obscureText ? 1 : minLines,
           maxLength: maxLength,
           inputFormatters: inputFormatters,
           enabled: enabled,
           readOnly: readOnly,
           autovalidateMode: autovalidateMode,
+          textInputAction: textInputAction,
+          autocorrect: autocorrect,
+          enableSuggestions: enableSuggestions,
+          autofillHints: autofillHints,
           style: AppTypography.bodyMedium.copyWith(color: cs.onSurface),
           decoration: InputDecoration(
             counterText: '',

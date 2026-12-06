@@ -45,8 +45,8 @@ class _ReferralActivationSheetState
 
   String _idType = 'National Identity Number (NIN)';
   bool _idUploaded = false, _addressUploaded = false;
-  String _idFileName = 'nin_slip_verified.png';
-  String _addressFileName = 'utility_bill.png';
+  String _idFileName = '';
+  String _addressFileName = '';
   KycUploadDocument? _idUploadDoc, _addressUploadDoc;
   bool _isSubmittingKyc = false, _isProcessingPayment = false;
 
@@ -73,7 +73,11 @@ class _ReferralActivationSheetState
         setIf(_stateController, profile.state);
         setIf(_lgaController, profile.lga);
         for (final doc in docs) {
-          setIf(_ninController, doc.documentReference);
+          if (doc.documentReference != null &&
+              doc.documentReference!.trim().isNotEmpty &&
+              doc.documentReference!.trim() != '12345678901') {
+            setIf(_ninController, doc.documentReference);
+          }
           if (doc.originalName?.isNotEmpty == true) {
             if (doc.documentType == 4) {
               _addressFileName = doc.originalName!;

@@ -260,40 +260,49 @@ class MerchantOrderDetailScreen extends ConsumerWidget {
 
     final notifier = ref.read(merchantOrdersProvider.notifier);
 
+    Future<void> handleStatusUpdate(
+      MerchantOrderStatus nextStatus,
+      String successMsg,
+    ) async {
+      final ok = await notifier.updateOrderStatus(order.id, nextStatus);
+      if (!context.mounted) return;
+      if (ok) {
+        ref.invalidate(merchantOrderDetailProvider(orderId));
+        ref.read(merchantDashboardProvider.notifier).refresh();
+        AppSnackbar.success(context, successMsg);
+      } else {
+        final err =
+            ref.read(merchantOrdersProvider).errorMessage ??
+            'Failed to update order status.';
+        AppSnackbar.error(context, err);
+      }
+    }
+
     return Column(
       children: [
         if (order.status == MerchantOrderStatus.pending)
           AppButton(
             label: 'Accept & Start Processing',
-            onPressed: () async {
-              await notifier.updateOrderStatus(
-                order.id,
-                MerchantOrderStatus.processing,
-              );
-              ref.invalidate(merchantOrderDetailProvider(orderId));
-            },
+            onPressed: () => handleStatusUpdate(
+              MerchantOrderStatus.processing,
+              'Order accepted and moved to processing.',
+            ),
           ),
         if (order.status == MerchantOrderStatus.processing)
           AppButton(
             label: 'Mark as Ready / Packed',
-            onPressed: () async {
-              await notifier.updateOrderStatus(
-                order.id,
-                MerchantOrderStatus.ready,
-              );
-              ref.invalidate(merchantOrderDetailProvider(orderId));
-            },
+            onPressed: () => handleStatusUpdate(
+              MerchantOrderStatus.ready,
+              'Order marked as ready for pickup/delivery.',
+            ),
           ),
         if (order.status == MerchantOrderStatus.ready)
           AppButton(
             label: 'Complete Order (Delivered / Picked Up)',
-            onPressed: () async {
-              await notifier.updateOrderStatus(
-                order.id,
-                MerchantOrderStatus.completed,
-              );
-              ref.invalidate(merchantOrderDetailProvider(orderId));
-            },
+            onPressed: () => handleStatusUpdate(
+              MerchantOrderStatus.completed,
+              'Order marked as completed.',
+            ),
           ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
@@ -330,11 +339,21 @@ class MerchantOrderDetailScreen extends ConsumerWidget {
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              await notifier.updateOrderStatus(
+              final ok = await notifier.updateOrderStatus(
                 id,
                 MerchantOrderStatus.cancelled,
               );
-              ref.invalidate(merchantOrderDetailProvider(id));
+              if (!context.mounted) return;
+              if (ok) {
+                ref.invalidate(merchantOrderDetailProvider(id));
+                ref.read(merchantDashboardProvider.notifier).refresh();
+                AppSnackbar.success(context, 'Order cancelled.');
+              } else {
+                final err =
+                    ref.read(merchantOrdersProvider).errorMessage ??
+                    'Failed to cancel order.';
+                AppSnackbar.error(context, err);
+              }
             },
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),

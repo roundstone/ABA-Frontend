@@ -31,6 +31,19 @@ class PaginatedProductsNotifier
       fetchFirstPage();
     });
 
+    _ref.listen<AsyncValue<List<ShopCategory>>>(productCategoriesProvider, (
+      previous,
+      next,
+    ) {
+      final shopState = _ref.read(shopNotifierProvider);
+      final hasCatFilter =
+          (shopState.selectedCategory?.isNotEmpty ?? false) ||
+          shopState.filter.categories.isNotEmpty;
+      if (hasCatFilter && previous?.valueOrNull == null && next.valueOrNull != null) {
+        fetchFirstPage();
+      }
+    });
+
     fetchFirstPage();
   }
 
@@ -105,7 +118,9 @@ class PaginatedProductsNotifier
       final repo = _ref.read(shopRepositoryProvider);
       final shopState = _ref.read(shopNotifierProvider);
       final categories =
-          _ref.read(productCategoriesProvider).valueOrNull ?? const [];
+          _ref.read(productCategoriesProvider).valueOrNull ??
+          _ref.read(shopCatalogueProvider).valueOrNull?.categories ??
+          const [];
       final ids = _resolveCategoryIds(shopState, categories);
 
       final items = await repo.fetchProducts(
@@ -138,7 +153,9 @@ class PaginatedProductsNotifier
       final repo = _ref.read(shopRepositoryProvider);
       final shopState = _ref.read(shopNotifierProvider);
       final categories =
-          _ref.read(productCategoriesProvider).valueOrNull ?? const [];
+          _ref.read(productCategoriesProvider).valueOrNull ??
+          _ref.read(shopCatalogueProvider).valueOrNull?.categories ??
+          const [];
       final ids = _resolveCategoryIds(shopState, categories);
 
       final nextPage = state.currentPage + 1;

@@ -196,10 +196,41 @@ class AuthMockRepository implements AuthRepository {
     if (cleanToken == 'invalid' || cleanToken == 'expired') {
       throw Exception('Invalid or expired reset token ($cleanToken). Use 0001, 0002, 0003, or 0004.');
     }
-    if (password.length < 6) {
-      throw Exception('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      throw Exception('Password must be at least 8 characters.');
+    }
+    if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
+        !RegExp(r'[0-9]').hasMatch(password)) {
+      throw Exception('Password must contain both letters and numbers.');
     }
     if (password != confirmPassword) {
+      throw Exception('Passwords do not match.');
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (currentPassword.isEmpty) {
+      throw Exception('Current password is required.');
+    }
+    if (newPassword == currentPassword) {
+      throw Exception(
+        'New password must be different from your current password.',
+      );
+    }
+    if (newPassword.length < 8 ||
+        !RegExp(r'[A-Za-z]').hasMatch(newPassword) ||
+        !RegExp(r'[0-9]').hasMatch(newPassword)) {
+      throw Exception(
+        'New password must be at least 8 characters and contain letters and numbers.',
+      );
+    }
+    if (newPassword != confirmPassword) {
       throw Exception('Passwords do not match.');
     }
   }

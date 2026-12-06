@@ -83,10 +83,12 @@ class MerchantProductTaxonomyFields extends StatelessWidget {
           children: [
             Expanded(
               child: AppDropdownField<int?>(
-                label: 'Category',
+                label: 'Category *',
+                hintText: 'Select Category',
                 value: effectiveCatId,
+                validator: (v) =>
+                    (v == null || v < 1) ? 'Please select a category' : null,
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('No Category', overflow: TextOverflow.ellipsis)),
                   ...categoryEntries.entries.map((e) => DropdownMenuItem<int?>(
                         value: e.key,
                         child: Text(e.value, overflow: TextOverflow.ellipsis),

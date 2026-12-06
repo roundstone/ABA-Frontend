@@ -255,6 +255,13 @@ class _MerchantProductFormSheetState
 
   void _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_selectedCategoryId == null || _selectedCategoryId! < 1) {
+      AppSnackbar.warning(
+        context,
+        'Please select a valid product category.',
+      );
+      return;
+    }
     if (_images.isEmpty) {
       AppSnackbar.warning(
         context,

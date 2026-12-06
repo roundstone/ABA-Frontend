@@ -37,6 +37,7 @@ import '../../features/customer/presentation/notifications_screen.dart';
 import '../../features/merchants/presentation/merchant_directory_screen.dart';
 import '../../features/merchants/presentation/merchant_detail_screen.dart';
 import '../../features/content/presentation/about_screen.dart';
+import '../../features/content/presentation/legal_policy_screen.dart';
 import '../../features/wishlist/presentation/wishlist_screen.dart';
 import '../../features/content/presentation/community_screen.dart';
 import '../../features/content/presentation/community_profile_screen.dart';
@@ -68,12 +69,33 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
   StatefulShellRoute.indexedStack(
     builder: (_, __, shell) => CustomerShell(navigationShell: shell),
     branches: [
-      StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, __) => const HomeScreen())]),
-      StatefulShellBranch(routes: [GoRoute(path: '/shop', builder: (_, __) => const ShopScreen())]),
+      StatefulShellBranch(routes: [
+        GoRoute(
+          path: '/home',
+          builder: (_, s) => HomeScreen(
+            deniedReason: s.uri.queryParameters['denied'],
+          ),
+        ),
+      ]),
+      StatefulShellBranch(routes: [
+        GoRoute(
+          path: '/shop',
+          builder: (_, s) => ShopScreen(
+            initialCategory: s.uri.queryParameters['category'],
+          ),
+        ),
+      ]),
       StatefulShellBranch(routes: [GoRoute(path: '/wallet', builder: (_, __) => const WalletScreen())]),
     ],
   ),
   // ── Standalone / Detail routes (mounted directly on root navigator) ──
+  GoRoute(
+    path: '/categories/:category',
+    parentNavigatorKey: rootKey,
+    builder: (_, s) => ShopScreen(
+      initialCategory: Uri.decodeComponent(s.pathParameters['category'] ?? ''),
+    ),
+  ),
   GoRoute(
     path: '/product/:id',
     parentNavigatorKey: rootKey,
@@ -140,6 +162,16 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
   GoRoute(path: '/merchants/directory', redirect: (_, __) => '/merchants'),
   GoRoute(path: '/businesses', redirect: (_, __) => '/merchants'),
   GoRoute(path: '/about', parentNavigatorKey: rootKey, builder: (_, __) => const AboutScreen()),
+  GoRoute(
+    path: '/terms',
+    parentNavigatorKey: rootKey,
+    builder: (_, __) => const LegalPolicyScreen(initialType: LegalDocumentType.terms),
+  ),
+  GoRoute(
+    path: '/privacy',
+    parentNavigatorKey: rootKey,
+    builder: (_, __) => const LegalPolicyScreen(initialType: LegalDocumentType.privacy),
+  ),
   GoRoute(path: '/community', parentNavigatorKey: rootKey, builder: (_, __) => const CommunityScreen()),
   GoRoute(
     path: '/community/:handle',

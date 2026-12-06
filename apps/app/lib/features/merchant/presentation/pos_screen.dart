@@ -227,7 +227,8 @@ class _POSScreenState extends ConsumerState<POSScreen> {
           .read(merchantProductsProvider.notifier)
           .adjustStock(entry.key, -entry.value, 'POS Sale');
     }
-    await ref.read(merchantRepositoryProvider).recordOrder('merch-001', order);
+    final merchantId = ref.read(currentMerchantIdProvider);
+    await ref.read(merchantRepositoryProvider).recordOrder(merchantId, order);
     await ref.read(merchantOrdersProvider.notifier).loadOrders();
     ref.read(merchantDashboardProvider.notifier).refresh();
 

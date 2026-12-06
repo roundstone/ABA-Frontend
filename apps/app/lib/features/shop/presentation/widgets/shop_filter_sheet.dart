@@ -38,21 +38,37 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
 
   void _reset() => setState(() => _local = const ShopFilter());
 
-  List<String> get _brands =>
-      ref.read(shopCatalogueProvider).valueOrNull?.products.map((p) => p.brand).toSet().toList() ??
-      const [];
+  List<Product> get _allLoadedProducts {
+    final catalogueProducts =
+        ref.watch(shopCatalogueProvider).valueOrNull?.products ?? const <Product>[];
+    final paginatedProducts = ref.watch(paginatedProductsNotifierProvider).items;
+    final byId = <String, Product>{};
+    for (final p in catalogueProducts) {
+      byId[p.id] = p;
+    }
+    for (final p in paginatedProducts) {
+      byId[p.id] = p;
+    }
+    return byId.values.toList();
+  }
+
+  List<String> get _brands => _allLoadedProducts
+      .map((p) => p.brand)
+      .where((b) => b.trim().isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
 
   static const _merchants = [];
 
   List<String> get _colors {
-    final prods = ref.read(shopCatalogueProvider).valueOrNull?.products;
-    if (prods == null) return const [];
+    final prods = _allLoadedProducts;
     return {for (final p in prods) if (p.colors != null) ...p.colors!}.toList()..sort();
   }
 
   List<ShopCategory> get _categories =>
-      ref.read(productCategoriesProvider).valueOrNull ??
-      ref.read(shopCatalogueProvider).valueOrNull?.categories ??
+      ref.watch(productCategoriesProvider).valueOrNull ??
+      ref.watch(shopCatalogueProvider).valueOrNull?.categories ??
       const [];
 
   @override

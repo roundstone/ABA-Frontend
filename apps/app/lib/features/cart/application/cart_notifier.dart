@@ -27,11 +27,14 @@ class CartNotifier extends AsyncNotifier<Cart> {
     ref.listen<AuthUser?>(currentUserProvider, (previous, next) {
       if (previous?.id != next?.id) {
         state = const AsyncValue.data(Cart());
-        if (previous != null) ref.read(cartMockRepositoryProvider).clearForUser(previous.id.toString());
+        if (previous != null) {
+          ref.read(cartMockRepositoryProvider).clearForUser(previous.id.toString());
+        }
       }
       if (next == null) {
         state = const AsyncValue.data(Cart());
         ref.read(cartMockRepositoryProvider).clearAll();
+        ref.read(sharedPreferencesProvider)?.remove(CartCacheHelper.keyForUser(null));
       }
     });
 

@@ -12,7 +12,6 @@ import '../../wallet/application/wallet_providers.dart';
 import '../application/referral_activation_provider.dart';
 import '../data/kyc_service.dart';
 import '../domain/kyc_models.dart';
-import 'widgets/kyc_documents_section.dart';
 import 'widgets/kyc_profile_form_card.dart';
 import 'widgets/kyc_status_cards.dart';
 import 'widgets/referral_activation_card.dart';
@@ -96,7 +95,7 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
     }
   }
 
-  Future<void> _submitForReview() async {
+  Future<void> _submitForReview({bool isResubmission = false}) async {
     setState(() => _isSubmitting = true);
     try {
       await ref.read(kycServiceProvider).submitProfile();
@@ -104,7 +103,12 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
       ref.invalidate(optionalKycProfileProvider);
       ref.invalidate(kycProfileProvider);
       if (mounted) {
-        AppSnackbar.success(context, 'KYC profile submitted for review.');
+        AppSnackbar.success(
+          context,
+          isResubmission
+              ? 'KYC application resubmitted for review. You will be notified once reviewed.'
+              : 'KYC profile submitted for review.',
+        );
       }
     } catch (e) {
       if (mounted) AppSnackbar.error(context, ApiError.toUserFriendlyMessage(e));
@@ -161,8 +165,8 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
           ].every((v) => v.trim().isNotEmpty);
           final canSubmit = profile != null &&
               isEditable &&
-              allDetailsPresent &&
-              profile.documents.isNotEmpty;
+              allDetailsPresent;
+          final isRejected = profile?.isRejected ?? false;
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -181,7 +185,12 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 const ReferralActivationCard(showKycProfileLink: false),
                 const SizedBox(height: AppSpacing.md),
-                KycStatusCard(profile: profile),
+                KycStatusCard(
+                  profile: profile,
+                  onResubmitVerification: isRejected
+                      ? () => ReferralActivationSheet.show(context)
+                      : null,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 KycActivationPaymentCard(
                   payment: profile?.activationPayment,
@@ -203,18 +212,13 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
                   stateCtrl: _stateCtrl,
                   lgaCtrl: _lgaCtrl,
                   isEditable: isEditable,
+                  isRejected: isRejected,
                   canSubmit: canSubmit,
                   isSaving: _isSaving,
                   isSubmitting: _isSubmitting,
                   onPickDob: _pickDob,
                   onSave: _saveProfile,
-                  onSubmit: _submitForReview,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                KycDocumentsSection(
-                  documents: profile?.documents ?? const [],
-                  isEditable: isEditable,
-                  onAddDocuments: () => ReferralActivationSheet.show(context),
+                  onSubmit: () => _submitForReview(isResubmission: isRejected),
                 ),
                 const SizedBox(height: AppSpacing.xl),
               ],

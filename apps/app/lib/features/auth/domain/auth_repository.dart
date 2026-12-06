@@ -32,6 +32,12 @@ abstract class AuthRepository {
     String? email,
   });
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  });
+
   Future<String?> refreshToken();
 
   Future<AuthUser> getProfile();

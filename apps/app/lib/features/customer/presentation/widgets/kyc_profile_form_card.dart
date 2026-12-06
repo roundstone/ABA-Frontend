@@ -73,6 +73,7 @@ class KycProfileFormCard extends StatelessWidget {
     required this.stateCtrl,
     required this.lgaCtrl,
     required this.isEditable,
+    this.isRejected = false,
     required this.canSubmit,
     required this.isSaving,
     required this.isSubmitting,
@@ -88,6 +89,7 @@ class KycProfileFormCard extends StatelessWidget {
   final TextEditingController stateCtrl;
   final TextEditingController lgaCtrl;
   final bool isEditable;
+  final bool isRejected;
   final bool canSubmit;
   final bool isSaving;
   final bool isSubmitting;
@@ -176,7 +178,9 @@ class KycProfileFormCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppButton.outlined(
-                    label: isSubmitting ? 'Submitting...' : 'Submit for review',
+                    label: isSubmitting
+                        ? 'Submitting...'
+                        : (isRejected ? 'Resubmit for review' : 'Submit for review'),
                     isLoading: isSubmitting,
                     onPressed: (!canSubmit || isSubmitting) ? null : onSubmit,
                   ),

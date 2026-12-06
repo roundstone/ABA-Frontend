@@ -33,7 +33,7 @@ class _MerchantOnboardingScreenState
   final _ownerName = TextEditingController(text: 'Emeka Nwosu');
   final _phone = TextEditingController(text: '+2348031234567');
   final _email = TextEditingController(text: 'emeka@abaleather.com');
-  final _ninNumber = TextEditingController(text: '12345678901');
+  final _ninNumber = TextEditingController();
   String _idType = 'National Identity Number (NIN)';
   bool _idUploaded = true;
 

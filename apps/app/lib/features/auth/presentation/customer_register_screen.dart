@@ -2,17 +2,21 @@ import 'dart:math';
 
 import 'package:app/core/config/app_brand.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/router/router_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/external_links.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../application/auth_providers.dart';
 import '../domain/auth_entities.dart';
+import '../domain/customer_registration_validator.dart';
+import 'widgets/auth_error_banner.dart';
 import 'widgets/customer_register_fields.dart';
 
 class CustomerRegisterScreen extends ConsumerStatefulWidget {
@@ -34,6 +38,7 @@ class _CustomerRegisterScreenState
   final _referralController = TextEditingController();
   bool _acceptTerms = false;
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -71,15 +76,67 @@ class _CustomerRegisterScreenState
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      return;
+  String? get _redirectTarget {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['redirect'];
+    } catch (_) {
+      return null;
     }
+  }
 
-    if (!_acceptTerms) {
-      AppSnackbar.warning(context, 'Please accept terms and conditions.');
-      return;
+  String get _loginRoute {
+    final redirect = _redirectTarget;
+    if (redirect != null && redirect.isNotEmpty) {
+      return '/login?redirect=${Uri.encodeComponent(redirect)}';
     }
+    return '/login';
+  }
+
+  Future<void> _showErrorsDialog(List<String> errors) async {
+    if (!mounted || errors.isEmpty) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.error_outline, color: AppColors.error),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text('Please fix these issues')),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: errors
+                .map(
+                  (e) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('• ', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+                        Expanded(child: Text(e, style: AppTypography.bodySmall)),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submit() async {
+    ref.read(authStateProvider.notifier).clearError();
+    _formKey.currentState?.validate();
 
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -88,6 +145,21 @@ class _CustomerRegisterScreenState
     final password = _passwordController.text;
     final confirmPassword = _confirmPasswordController.text;
     final referralCode = _referralController.text.trim();
+
+    final validationErrors = CustomerRegistrationValidator.validateAll(
+      name: name,
+      username: username,
+      email: email,
+      phone: phone,
+      password: password,
+      confirmPassword: confirmPassword,
+      acceptTerms: _acceptTerms,
+    );
+
+    if (validationErrors.isNotEmpty) {
+      await _showErrorsDialog(validationErrors);
+      return;
+    }
 
     final success = await ref
         .read(authStateProvider.notifier)
@@ -103,8 +175,25 @@ class _CustomerRegisterScreenState
           ),
         );
 
-    if (success && mounted) {
-      context.go('/home');
+    if (!mounted) return;
+    if (success) {
+      final redirect = _redirectTarget;
+      if (isSafePostAuthRedirect(redirect, isMerchant: false)) {
+        context.go(redirect!);
+      } else {
+        context.go('/home');
+      }
+      return;
+    }
+
+    final serverError = ref.read(authStateProvider).errorMessage;
+    if (serverError != null && serverError.isNotEmpty) {
+      final lines = serverError
+          .split('\n')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      await _showErrorsDialog(lines);
     }
   }
 
@@ -124,7 +213,7 @@ class _CustomerRegisterScreenState
             color: isDark ? Colors.white : AppColors.onBackground,
             size: 20,
           ),
-          onPressed: () => context.go('/login/customer'),
+          onPressed: () => context.go(_loginRoute),
         ),
       ),
       body: SafeArea(
@@ -149,20 +238,11 @@ class _CustomerRegisterScreenState
               ),
               const SizedBox(height: AppSpacing.lg),
               if (authState.errorMessage != null)
-                Container(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withAlpha(20),
-                    borderRadius: AppSpacing.borderRadiusMD,
-                    border: Border.all(color: AppColors.error.withAlpha(60)),
-                  ),
-                  child: Text(
-                    authState.errorMessage!,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.error,
-                    ),
-                  ),
+                AuthErrorBanner(
+                  title: 'Registration failed',
+                  message: authState.errorMessage!,
+                  onDismiss: () =>
+                      ref.read(authStateProvider.notifier).clearError(),
                 ),
               Form(
                 key: _formKey,
@@ -180,6 +260,12 @@ class _CustomerRegisterScreenState
                       _obscurePassword = !_obscurePassword;
                     });
                   },
+                  obscureConfirmPassword: _obscureConfirmPassword,
+                  onToggleObscureConfirmPassword: () {
+                    setState(() {
+                      _obscureConfirmPassword = !_obscureConfirmPassword;
+                    });
+                  },
                 ),
               ),
               CheckboxListTile(
@@ -187,9 +273,40 @@ class _CustomerRegisterScreenState
                 onChanged: (v) => setState(() => _acceptTerms = v ?? false),
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppColors.primary,
-                title: Text(
-                  'I agree to the Terms of Service & Privacy Policy',
-                  style: AppTypography.caption,
+                title: Text.rich(
+                  TextSpan(
+                    style: AppTypography.caption,
+                    children: [
+                      const TextSpan(text: 'I agree to the '),
+                      TextSpan(
+                        text: 'Terms of Service',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => ExternalLinks.openUrl(
+                                context,
+                                ExternalLinks.termsUrl,
+                              ),
+                      ),
+                      const TextSpan(text: ' & '),
+                      TextSpan(
+                        text: 'Privacy Policy',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => ExternalLinks.openUrl(
+                                context,
+                                ExternalLinks.privacyUrl,
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
@@ -210,7 +327,7 @@ class _CustomerRegisterScreenState
                     ),
                   ),
                   TextButton(
-                    onPressed: () => context.go('/login/customer'),
+                    onPressed: () => context.go(_loginRoute),
                     child: Text(
                       'Log in',
                       style: AppTypography.bodySmall.copyWith(

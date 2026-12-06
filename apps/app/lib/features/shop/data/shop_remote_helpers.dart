@@ -95,4 +95,48 @@ class ShopRemoteHelpers {
 
     return query;
   }
+
+  /// Applies client-side filtering for attributes not uniformly supported by
+  /// backend query parameters (brands, colors, multi-category, price, rating).
+  static List<Product> applyClientFilters(
+    List<Product> products,
+    ShopFilter? filter,
+  ) {
+    if (filter == null || !filter.isActive) return products;
+
+    return products.where((p) {
+      if (filter.brands.isNotEmpty &&
+          !filter.brands.any(
+            (b) => b.toLowerCase() == p.brand.toLowerCase(),
+          )) {
+        return false;
+      }
+      if (filter.colors.isNotEmpty) {
+        final productColors = p.colors ?? const [];
+        final hasColor = filter.colors.any(
+          (c) => productColors.any(
+            (pc) => pc.toLowerCase() == c.toLowerCase(),
+          ),
+        );
+        if (!hasColor) return false;
+      }
+      if (filter.priceRange.$1 > 0 && p.price < filter.priceRange.$1) {
+        return false;
+      }
+      if (filter.priceRange.$2 < 500000 && p.price > filter.priceRange.$2) {
+        return false;
+      }
+      if (filter.ratings.isNotEmpty) {
+        final minRating = filter.ratings.reduce((a, b) => a < b ? a : b);
+        if (p.rating < minRating) return false;
+      }
+      if (filter.categories.length > 1) {
+        final matchesCat = filter.categories.any(
+          (c) => c.toLowerCase() == p.category.toLowerCase(),
+        );
+        if (!matchesCat) return false;
+      }
+      return true;
+    }).toList();
+  }
 }

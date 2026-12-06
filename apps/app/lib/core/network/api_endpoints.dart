@@ -4,7 +4,7 @@ export 'api_sub_endpoints.dart';
 /// Centralized API Endpoints for the ABA ERP Mobile App.
 /// Base URL: https://aba-erp-backend-6o3a.onrender.com
 abstract final class ApiEndpoints {
-  static const String baseUrl = 'https://aba-erp-backend-6o3a.onrender.com';
+  static const String baseUrl = 'https://naija-hands-staging-backend.onrender.com';
   static const String apiV1 = '/api/v1';
 
   /// Returns full URL for a given relative endpoint path.
@@ -62,6 +62,7 @@ class _AuthEndpoints {
   String get logoutAll => '$_base/logout-all';
   String get forgotPassword => '$_base/forgot-password';
   String get resetPassword => '$_base/reset-password';
+  String get changePassword => '$_base/change-password';
   String get me => '$_base/me';
 }
 

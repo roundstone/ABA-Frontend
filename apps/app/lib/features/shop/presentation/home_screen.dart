@@ -20,11 +20,46 @@ import 'widgets/home_promos.dart';
 import 'widgets/home_section_header.dart';
 
 /// Mobile Storefront Home Screen matching Web Storefront content & structure.
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key, this.deniedReason});
+
+  final String? deniedReason;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  String? _lastShownDenied;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeShowDeniedBanner(widget.deniedReason);
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.deniedReason != oldWidget.deniedReason) {
+      _maybeShowDeniedBanner(widget.deniedReason);
+    }
+  }
+
+  void _maybeShowDeniedBanner(String? reason) {
+    if (reason == null || reason.isEmpty || reason == _lastShownDenied) return;
+    _lastShownDenied = reason;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppSnackbar.error(
+        context,
+        'Access denied: Merchant or Admin permissions are required to view that page.',
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final catalogueAsync = ref.watch(shopCatalogueProvider);
 
     return Scaffold(

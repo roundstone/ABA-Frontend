@@ -13,11 +13,40 @@ import 'widgets/shop_search_bar.dart';
 import 'widgets/shop_sliver_app_bar.dart';
 import 'widgets/shop_toolbar.dart';
 
-class ShopScreen extends ConsumerWidget {
-  const ShopScreen({super.key});
+class ShopScreen extends ConsumerStatefulWidget {
+  const ShopScreen({super.key, this.initialCategory});
+
+  final String? initialCategory;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShopScreen> createState() => _ShopScreenState();
+}
+
+class _ShopScreenState extends ConsumerState<ShopScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _applyInitialCategory(widget.initialCategory);
+  }
+
+  @override
+  void didUpdateWidget(covariant ShopScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCategory != oldWidget.initialCategory) {
+      _applyInitialCategory(widget.initialCategory);
+    }
+  }
+
+  void _applyInitialCategory(String? category) {
+    if (category == null || category.trim().isEmpty) return;
+    Future.microtask(() {
+      if (!mounted) return;
+      ref.read(shopNotifierProvider.notifier).setCategory(category.trim());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final catalogueAsync = ref.watch(shopCatalogueProvider);
 
     return catalogueAsync.when(

@@ -9,10 +9,10 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/theme/widgets/theme_mode_dialog.dart';
-import '../../../core/notifications/notification_debug_sheet.dart';
 import '../../../core/notifications/notification_topics_service.dart';
-import '../../../core/router/widgets/deep_link_simulator_sheet.dart';
+import '../../../core/utils/external_links.dart';
 import '../../auth/application/auth_providers.dart';
+import 'widgets/change_password_section.dart';
 import 'widgets/edit_profile_sheet.dart';
 import 'widgets/settings_dialogs.dart';
 import 'widgets/settings_user_card.dart';
@@ -26,8 +26,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _pushNotifications = true;
-  bool _emailUpdates = true;
-  bool _biometrics = false;
 
   @override
   Widget build(BuildContext context) {
@@ -150,20 +148,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               trailing: const Icon(Icons.chevron_right, size: 20),
               onTap: () => context.push('/account/kyc'),
             ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline, size: 20),
-              title: const Text('Change Password'),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () {
-                final user = ref.read(currentUserProvider);
-                final emailParam = user?.email.isNotEmpty == true
-                    ? Uri.encodeComponent(user!.email)
-                    : '';
-                context.push(
-                  '/forgot-password?role=customer&email=$emailParam',
-                );
-              },
-            ),
+            const ChangePasswordSection(),
             const SizedBox(height: AppSpacing.md),
 
             const _SectionTitle(title: 'About & Support'),
@@ -175,9 +160,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.description_outlined, size: 20),
-              title: const Text('Terms of Service & Privacy'),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () {},
+              title: const Text('Terms of Service'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () =>
+                  ExternalLinks.openUrl(context, ExternalLinks.termsUrl),
+            ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined, size: 20),
+              title: const Text('Privacy Policy'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () =>
+                  ExternalLinks.openUrl(context, ExternalLinks.privacyUrl),
             ),
             const ListTile(
               leading: Icon(Icons.info_outline, size: 20),

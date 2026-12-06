@@ -41,6 +41,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  String _formatLoginError(Object e) {
+    if (e is ApiError && e.statusCode == 401) {
+      final msg = e.message.toLowerCase();
+      if (msg.contains('session has expired')) {
+        return 'Invalid email/phone or password. Please check your credentials and try again.';
+      }
+    }
+    return ApiError.toUserFriendlyMessage(e);
+  }
+
   Future<bool> loginCustomer({
     required String identifier,
     required String password,
@@ -71,7 +81,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       AppLogger.e('Customer login failed', error: e, stackTrace: stackTrace);
       state = state.copyWith(
         isLoading: false,
-        errorMessage: ApiError.toUserFriendlyMessage(e),
+        errorMessage: _formatLoginError(e),
       );
       return false;
     }
@@ -108,7 +118,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: ApiError.toUserFriendlyMessage(e),
+        errorMessage: _formatLoginError(e),
       );
       return false;
     }
@@ -123,7 +133,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: ApiError.toUserFriendlyMessage(e),
+        errorMessage: _formatLoginError(e),
       );
       return false;
     }
@@ -163,6 +173,30 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return true;
     } catch (e, stackTrace) {
       AppLogger.e('Reset password failed', error: e, stackTrace: stackTrace);
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: ApiError.toUserFriendlyMessage(e),
+      );
+      return false;
+    }
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      await _repository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+      );
+      state = state.copyWith(isLoading: false);
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('Change password failed', error: e, stackTrace: stackTrace);
       state = state.copyWith(
         isLoading: false,
         errorMessage: ApiError.toUserFriendlyMessage(e),

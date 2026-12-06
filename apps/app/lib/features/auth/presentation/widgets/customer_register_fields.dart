@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../domain/customer_registration_validator.dart';
 import 'referral_signup_field.dart';
 
 class CustomerRegisterFields extends StatefulWidget {
@@ -18,6 +19,8 @@ class CustomerRegisterFields extends StatefulWidget {
     required this.referralController,
     required this.obscurePassword,
     required this.onToggleObscurePassword,
+    required this.obscureConfirmPassword,
+    required this.onToggleObscureConfirmPassword,
   });
 
   final TextEditingController nameController;
@@ -29,20 +32,23 @@ class CustomerRegisterFields extends StatefulWidget {
   final TextEditingController referralController;
   final bool obscurePassword;
   final VoidCallback onToggleObscurePassword;
+  final bool obscureConfirmPassword;
+  final VoidCallback onToggleObscureConfirmPassword;
 
   @override
   State<CustomerRegisterFields> createState() => _CustomerRegisterFieldsState();
 }
 
 class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
-  bool get _hasMinLength => widget.passwordController.text.length >= 8;
+  bool get _hasMinLength =>
+      CustomerRegistrationValidator.hasMinPasswordLength(
+        widget.passwordController.text,
+      );
 
-  bool get _hasLettersAndNumbers {
-    final password = widget.passwordController.text;
-
-    return RegExp(r'[A-Za-z]').hasMatch(password) &&
-        RegExp(r'[0-9]').hasMatch(password);
-  }
+  bool get _hasLettersAndNumbers =>
+      CustomerRegistrationValidator.hasLettersAndNumbers(
+        widget.passwordController.text,
+      );
 
   bool get _passwordsMatch =>
       widget.confirmPasswordController.text.isNotEmpty &&
@@ -69,99 +75,26 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
     super.dispose();
   }
 
-  String? _validateName(String? value) {
-    final name = value?.trim() ?? '';
+  String? _validateName(String? value) =>
+      CustomerRegistrationValidator.validateName(value);
 
-    if (name.isEmpty) {
-      return 'Please enter your full name.';
-    }
+  String? _validateEmail(String? value) =>
+      CustomerRegistrationValidator.validateEmail(value);
 
-    final parts = name.split(RegExp(r'\s+'));
+  String? _validateUsername(String? value) =>
+      CustomerRegistrationValidator.validateUsername(value);
 
-    if (parts.length < 2 || parts.length > 3) {
-      return 'Enter your first and last name, with an optional middle name.';
-    }
+  String? _validatePhone(String? value) =>
+      CustomerRegistrationValidator.validatePhone(value);
 
-    final validName = RegExp(r"^[A-Za-z]+(?:[-'][A-Za-z]+)*$");
+  String? _validatePassword(String? value) =>
+      CustomerRegistrationValidator.validatePassword(value);
 
-    if (parts.any((part) => !validName.hasMatch(part))) {
-      return 'Use letters only; hyphens and apostrophes are allowed.';
-    }
-
-    return null;
-  }
-
-  String? _validateEmail(String? value) {
-    final email = value?.trim() ?? '';
-
-    if (email.isEmpty) {
-      return 'Please enter your email address.';
-    }
-
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Please enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  String? _validateUsername(String? value) {
-    final username = value?.trim() ?? '';
-
-    if (username.isEmpty) {
-      return 'Please enter a username.';
-    }
-
-    if (username.length < 3) {
-      return 'Username must be at least 3 characters.';
-    }
-
-    if (username.contains(' ')) {
-      return 'Username cannot contain spaces.';
-    }
-
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    final phone = value?.trim() ?? '';
-
-    if (phone.isEmpty) {
-      return 'Please enter your phone number.';
-    }
-
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-
-    if (digits.length < 7 || digits.length > 15) {
-      return 'Enter a valid phone number.';
-    }
-
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please create a password.';
-    }
-
-    if (!_hasMinLength || !_hasLettersAndNumbers) {
-      return 'Your password does not meet the requirements.';
-    }
-
-    return null;
-  }
-
-  String? _validateConfirmPassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please confirm your password.';
-    }
-
-    if (value != widget.passwordController.text) {
-      return 'Passwords do not match.';
-    }
-
-    return null;
-  }
+  String? _validateConfirmPassword(String? value) =>
+      CustomerRegistrationValidator.validateConfirmPassword(
+        value,
+        widget.passwordController.text,
+      );
 
   Widget _buildPasswordRule(String text, bool passed) {
     final color = passed
@@ -201,7 +134,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          _buildPasswordRule('At least 6 characters', _hasMinLength),
+          _buildPasswordRule('At least 8 characters', _hasMinLength),
           _buildPasswordRule(
             'A mix of letters and numbers',
             _hasLettersAndNumbers,
@@ -246,6 +179,11 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
           hintText: 'Enter your email',
           controller: widget.emailController,
           keyboardType: TextInputType.emailAddress,
+          minLines: 1,
+          maxLines: 2,
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          enableSuggestions: false,
           validator: _validateEmail,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           prefixIcon: const HugeIcon(
@@ -298,7 +236,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
           label: 'Confirm Password',
           hintText: 'Re-enter your password',
           controller: widget.confirmPasswordController,
-          obscureText: widget.obscurePassword,
+          obscureText: widget.obscureConfirmPassword,
           validator: _validateConfirmPassword,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           prefixIcon: const HugeIcon(
@@ -308,13 +246,13 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
           ),
           suffixIcon: IconButton(
             icon: HugeIcon(
-              icon: widget.obscurePassword
+              icon: widget.obscureConfirmPassword
                   ? HugeIcons.strokeRoundedView
                   : HugeIcons.strokeRoundedViewOffSlash,
               color: AppColors.grey,
               size: 16,
             ),
-            onPressed: widget.onToggleObscurePassword,
+            onPressed: widget.onToggleObscureConfirmPassword,
           ),
         ),
         if (widget.confirmPasswordController.text.isNotEmpty)

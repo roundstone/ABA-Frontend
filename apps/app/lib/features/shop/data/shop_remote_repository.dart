@@ -144,7 +144,8 @@ class ShopRemoteRepository implements ShopRepository {
         ApiEndpoints.products.base,
         queryParameters: query,
       );
-      return ShopRemoteHelpers.parseProducts(res.data);
+      final parsed = ShopRemoteHelpers.parseProducts(res.data);
+      return ShopRemoteHelpers.applyClientFilters(parsed, filter);
     } on DioException catch (e) {
       if (AppConfig.isMockMode) {
         AppLogger.w(

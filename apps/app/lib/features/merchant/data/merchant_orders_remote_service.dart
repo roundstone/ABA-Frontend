@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/network/api_error.dart';
 import '../domain/merchant_order_entities.dart';
 import 'merchant_mock_repository.dart';
 
@@ -59,8 +61,16 @@ class MerchantOrdersRemoteService {
           map['status'] as String? ?? newStatus.name,
         ),
       );
-    } catch (_) {
-      return _mock.updateOrderStatus(merchantId, orderId, newStatus);
+    } on DioException catch (e) {
+      if (AppConfig.isMockMode) {
+        return _mock.updateOrderStatus(merchantId, orderId, newStatus);
+      }
+      throw ApiError.fromDio(e);
+    } catch (e) {
+      if (AppConfig.isMockMode) {
+        return _mock.updateOrderStatus(merchantId, orderId, newStatus);
+      }
+      rethrow;
     }
   }
 
