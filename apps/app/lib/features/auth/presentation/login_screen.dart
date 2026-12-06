@@ -13,6 +13,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../application/auth_providers.dart';
 import '../domain/auth_entities.dart';
 import 'widgets/auth_error_banner.dart';
+import 'widgets/buynaija_logo.dart';
 
 /// Shared Login Screen for both Customer and Merchant roles.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -129,6 +130,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Center(child: NaijahandsLogo(fontSize: 32)),
+                const SizedBox(height: AppSpacing.md),
                 Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/config/app_brand.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import 'widgets/buynaija_logo.dart';
 import '../application/auth_providers.dart';
 import 'widgets/splash_badge_row.dart';
 
@@ -105,57 +107,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               children: [
                 const Spacer(),
 
-                // Animated Emblem
+                // Animated Wordmark Signature (Brand Identity Guide P.01)
                 ScaleTransition(
                   scale: _scaleAnimation,
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withAlpha(20),
-                      border: Border.all(
-                        color: AppColors.secondary.withAlpha(120),
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.secondary.withAlpha(50),
-                          blurRadius: 32,
-                          spreadRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        "assets/images/logo.png",
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 96,
-                          height: 96,
-                          color: AppColors.primary,
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'NAIJAHANDS',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  child: const NaijahandsLogo(
+                    fontSize: 52,
+                    forceDarkBackground: true,
                   ),
                 ),
 
                 const SizedBox(height: AppSpacing.xl),
 
-                // Animated Titles & MLM Marketplace Pitch
+                // Animated Titles & Brand Tagline
                 FadeTransition(
                   opacity: _fadeAnimation,
                   child: SlideTransition(
@@ -163,56 +126,54 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     child: Column(
                       children: [
                         Text(
-                          'NAIJAHANDS',
-                          style: AppTypography.h2.copyWith(
+                          AppBrand.tagline,
+                          style: AppTypography.editorialItalic.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
+                            fontSize: 20,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondary.withAlpha(30),
-                            borderRadius: AppSpacing.borderRadiusSM,
-                          ),
-                          child: Text(
-                            'COMMERCE · MANUFACTURERS · NETWORK EARNINGS',
-                            style: AppTypography.caption.copyWith(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'Buy direct from Aba factories, manage your merchant store, and build network referral rewards.',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: Colors.white.withAlpha(200),
-                            height: 1.5,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                        // const SizedBox(height: AppSpacing.sm),
+                        // Container(
+                        //   padding: const EdgeInsets.symmetric(
+                        //     horizontal: AppSpacing.sm,
+                        //     vertical: 4,
+                        //   ),
+                        //   decoration: BoxDecoration(
+                        //     color: AppColors.secondary.withAlpha(30),
+                        //     borderRadius: AppSpacing.borderRadiusSM,
+                        //   ),
+                        //   child: Text(
+                        //     'COMMERCE · MANUFACTURERS · NETWORK EARNINGS',
+                        //     style: AppTypography.caption.copyWith(
+                        //       color: AppColors.secondary,
+                        //       fontWeight: FontWeight.w800,
+                        //       letterSpacing: 0.8,
+                        //       fontSize: 10,
+                        //     ),
+                        //   ),
+                        // ),
+                        // const SizedBox(height: AppSpacing.md),
+                        // Text(
+                        //   '${AppBrand.subTagline} Shop from trusted local vendors and grow with our community.',
+                        //   style: AppTypography.bodySmall.copyWith(
+                        //     color: Colors.white.withAlpha(200),
+                        //     height: 1.5,
+                        //   ),
+                        //   textAlign: TextAlign.center,
+                        // ),
                       ],
                     ),
                   ),
                 ),
 
-                const SizedBox(height: AppSpacing.xxl),
+                // const SizedBox(height: AppSpacing.xxl),
 
                 // Value highlights
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: const SplashBadgeRow(),
-                ),
-
+                // FadeTransition(
+                //   opacity: _fadeAnimation,
+                //   child: const SplashBadgeRow(),
+                // ),
                 const Spacer(),
 
                 // Get Started action button

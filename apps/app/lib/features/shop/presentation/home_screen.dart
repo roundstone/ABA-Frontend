@@ -6,9 +6,9 @@ import '../../../core/config/app_brand.dart';
 import '../../../core/router/safe_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/notification_icon_button.dart';
+import '../../auth/presentation/widgets/buynaija_logo.dart';
 import '../../merchants/application/merchant_providers.dart';
 import '../application/shop_providers.dart';
 import '../domain/shop_entities.dart';
@@ -121,14 +121,7 @@ class _HomeBody extends ConsumerWidget {
                     onPressed: () => context.popOrGo('/home'),
                   )
                 : null,
-            title: Text(
-              AppBrand.shortName,
-              style: AppTypography.h3.copyWith(
-                color: actionColor,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
-              ),
-            ),
+            title: const NaijahandsLogo(fontSize: 22),
             centerTitle: false,
             actions: [
               IconButton(

@@ -21,10 +21,14 @@ class AppTheme {
         color: AppColors.grey.withValues(alpha: 0.1),
       ),
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: GoogleFonts.montserratTextTheme().copyWith(
-        displayLarge: const TextStyle(
+      textTheme: GoogleFonts.interTextTheme().copyWith(
+        displayLarge: GoogleFonts.rubik(
           color: AppColors.onBackground,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w800,
+        ),
+        headlineMedium: GoogleFonts.rubik(
+          color: AppColors.onBackground,
+          fontWeight: FontWeight.w700,
         ),
         bodyLarge: const TextStyle(color: AppColors.onSurface),
         bodyMedium: const TextStyle(color: AppColors.grey),
@@ -81,10 +85,14 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.darkBackground,
 
-      textTheme: GoogleFonts.montserratTextTheme().copyWith(
-        displayLarge: const TextStyle(
+      textTheme: GoogleFonts.interTextTheme().copyWith(
+        displayLarge: GoogleFonts.rubik(
           color: AppColors.darkTextPrimary,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w800,
+        ),
+        headlineMedium: GoogleFonts.rubik(
+          color: AppColors.darkTextPrimary,
+          fontWeight: FontWeight.w700,
         ),
         bodyLarge: const TextStyle(color: AppColors.darkTextPrimary),
         bodyMedium: const TextStyle(color: AppColors.darkTextSecondary),
