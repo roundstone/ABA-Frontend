@@ -25,8 +25,6 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
     _BannerItem(assetPath: 'assets/images/banners/Buy Naija Banner - 2.png'),
     _BannerItem(assetPath: 'assets/images/banners/Buy Naija Banner - 3.png'),
     _BannerItem(assetPath: 'assets/images/banners/Buy Naija Banner - 4.png'),
-    _BannerItem(assetPath: 'assets/images/banners/Buy Naija Banner - 5.png'),
-    _BannerItem(assetPath: 'assets/images/banners/Buy Naija Banner - 6.png'),
   ];
 
   @override
@@ -133,9 +131,7 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
 }
 
 class _BannerItem {
-  const _BannerItem({
-    required this.assetPath,
-  });
+  const _BannerItem({required this.assetPath});
 
   final String assetPath;
 }
