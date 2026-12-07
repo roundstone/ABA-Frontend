@@ -179,15 +179,15 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
               ),
 
               // ── Ads Banner
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  0,
-                  AppSpacing.sm,
-                  0,
-                  AppSpacing.sm,
-                ),
-                sliver: SliverToBoxAdapter(child: HomeHeroBanner()),
-              ),
+              // const SliverPadding(
+              //   padding: EdgeInsets.fromLTRB(
+              //     0,
+              //     AppSpacing.sm,
+              //     0,
+              //     AppSpacing.sm,
+              //   ),
+              //   sliver: SliverToBoxAdapter(child: HomeHeroBanner()),
+              // ),
 
               // ── Product grid / list / states
               ShopProductViewSliver(

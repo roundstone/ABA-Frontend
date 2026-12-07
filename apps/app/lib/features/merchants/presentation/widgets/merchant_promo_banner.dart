@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/external_links.dart';
 
 /// Call-to-action banner inviting sellers to take their business online.
 class MerchantPromoBanner extends StatelessWidget {
@@ -69,9 +69,10 @@ class MerchantPromoBanner extends StatelessWidget {
             width: double.infinity,
             height: 44,
             child: ElevatedButton(
-              onPressed: () {
-                context.go('/merchant');
-              },
+              onPressed: () => ExternalLinks.openUrl(
+                context,
+                ExternalLinks.merchantOnboardingUrl,
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

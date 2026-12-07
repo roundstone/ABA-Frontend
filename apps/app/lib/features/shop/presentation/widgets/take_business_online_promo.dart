@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/config/app_brand.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/external_links.dart';
 
 /// Mobile representation of the "Take Your Business Online" merchant acquisition banner.
 class TakeBusinessOnlinePromo extends StatelessWidget {
@@ -91,7 +91,10 @@ class TakeBusinessOnlinePromo extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: ElevatedButton.icon(
-              onPressed: () => context.push('/merchants/onboarding'),
+              onPressed: () => ExternalLinks.openUrl(
+                context,
+                ExternalLinks.merchantOnboardingUrl,
+              ),
               icon: const HugeIcon(
                 icon: HugeIcons.strokeRoundedSparkles,
                 color: Colors.white,

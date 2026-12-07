@@ -2,11 +2,11 @@
 abstract final class PaystackConfig {
   /// Public key used for initializing transactions & client-side UI
   static const String publicKey =
-      'pk_test_a3c52ce327f5f3e830c62d7d2209ca361833dbb9';
+      'pk_test_51b64974f5a518f0d1c2a757d871c347e1a5b4d4';
 
   /// Secret key (test environment)
   static const String secretKey =
-      'sk_test_5bc54e726c9ac247f8b16e85f39d20b20a528052';
+      'sk_test_c29d379c30463bebb579558ca5f22c1528270605';
 
   /// Standard currency for ABA Marketplace transactions
   static const String currency = 'NGN';

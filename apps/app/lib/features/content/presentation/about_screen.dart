@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config/app_brand.dart';
 import '../../../core/router/safe_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/external_links.dart';
 import '../../auth/application/auth_providers.dart';
 import '../data/content_mock_data.dart';
 import 'about_pillar_card.dart';
@@ -136,16 +136,10 @@ class AboutScreen extends ConsumerWidget {
               description:
                   'Get your products in front of buyers nationwide. Manage catalog, digital orders, and in-store transactions with our built-in POS.',
               buttonLabel: 'Become a Merchant',
-              onTap: () async {
-                const merchantUrl =
-                    'https://buy-naija-git-nov-featureweb-ap-a7f155-yusufs-projects-ed3add33.vercel.app/merchants/onboarding';
-                final uri = Uri.parse(merchantUrl);
-                if (await canLaunchUrl(uri)) {
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                } else {
-                  await launchUrl(uri);
-                }
-              },
+              onTap: () => ExternalLinks.openUrl(
+                context,
+                ExternalLinks.merchantOnboardingUrl,
+              ),
               accentColor: AppColors.primary,
             ),
             const SizedBox(height: AppSpacing.md),
