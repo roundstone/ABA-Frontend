@@ -11,6 +11,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/theme/widgets/theme_mode_dialog.dart';
 import '../../../core/notifications/notification_topics_service.dart';
 import '../../../core/utils/external_links.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../auth/application/auth_providers.dart';
 import 'widgets/change_password_section.dart';
 import 'widgets/edit_profile_sheet.dart';
@@ -149,6 +150,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: () => context.push('/account/kyc'),
             ),
             const ChangePasswordSection(),
+            ListTile(
+              leading: const Icon(Icons.mark_email_read_outlined, size: 20),
+              title: const Text('Send password reset email'),
+              subtitle: Text(
+                user?.email.isNotEmpty == true
+                    ? 'Email a reset link to ${user!.email}'
+                    : 'Send a reset link to your registered email',
+              ),
+              trailing: const Icon(Icons.chevron_right, size: 20),
+              onTap: () async {
+                final email = user?.email.trim() ?? '';
+                if (email.isEmpty) {
+                  context.push('/forgot-password?role=customer');
+                  return;
+                }
+                final ok = await ref
+                    .read(authStateProvider.notifier)
+                    .forgotPassword(email);
+                if (!context.mounted) return;
+                if (ok) {
+                  AppSnackbar.success(
+                    context,
+                    'Password reset email sent to $email.',
+                  );
+                } else {
+                  final err = ref.read(authStateProvider).errorMessage ??
+                      'Could not send password reset email.';
+                  AppSnackbar.error(context, err);
+                }
+              },
+            ),
             const SizedBox(height: AppSpacing.md),
 
             const _SectionTitle(title: 'About & Support'),

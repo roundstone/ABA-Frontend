@@ -54,8 +54,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     }
 
     final email = _emailController.text.trim();
-    final success =
-        await ref.read(authStateProvider.notifier).forgotPassword(email);
+    final success = await ref
+        .read(authStateProvider.notifier)
+        .forgotPassword(email);
 
     if (success && mounted) {
       setState(() {
@@ -81,8 +82,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMerchant = widget.role == UserRole.merchant;
     final portalBadgeColor = isMerchant ? AppColors.success : AppColors.info;
-    final portalBadgeText =
-        isMerchant ? 'MERCHANT PORTAL' : 'CUSTOMER PORTAL';
+    const portalBadgeText = '';
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
@@ -205,7 +205,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
               TextButton(
                 onPressed: () {
-                  final emailParam = Uri.encodeComponent(_emailController.text.trim());
+                  final emailParam = Uri.encodeComponent(
+                    _emailController.text.trim(),
+                  );
                   context.go(
                     '/reset-password?email=$emailParam&role=${widget.role.name}',
                   );
@@ -282,8 +284,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         AppButton.primary(
           label: 'Enter Code & Reset Password',
           onPressed: () {
-            final emailParam =
-                Uri.encodeComponent(_emailController.text.trim());
+            final emailParam = Uri.encodeComponent(
+              _emailController.text.trim(),
+            );
             context.go(
               '/reset-password?email=$emailParam&role=${widget.role.name}',
             );

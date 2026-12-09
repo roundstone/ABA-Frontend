@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../../core/config/app_brand.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import 'merchant_trust_highlights.dart';
 
-/// Top hero header displaying title, subtitle, search field, and trust pills.
+/// Clean Naijahands directory header with editorial typography and search input.
 class MerchantHeroHeader extends StatelessWidget {
   const MerchantHeroHeader({
     super.key,
@@ -18,95 +18,77 @@ class MerchantHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF172A1D), Color(0xFF26402E)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+          ),
         ),
       ),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.lg,
         AppSpacing.md,
-        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.lg,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Badge
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
+          Text(
+            '${AppBrand.name.toUpperCase()} DIRECTORY',
+            style: AppTypography.label.copyWith(
+              color: isDark ? AppColors.darkSuccess : AppColors.primary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.0,
             ),
-            decoration: BoxDecoration(
-              color: Colors.white.withAlpha(25),
-              borderRadius: AppSpacing.avatarRadius,
-              border: Border.all(color: Colors.white.withAlpha(40)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text.rich(
+            TextSpan(
+              style: AppTypography.h2.copyWith(
+                color: isDark ? Colors.white : AppColors.onBackground,
+                height: 1.15,
+              ),
               children: [
-                const HugeIcon(
-                  icon: HugeIcons.strokeRoundedShieldCheck,
-                  color: AppColors.secondary,
-                  size: 14,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  'ABA MARKETPLACE DIRECTORY',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.secondary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    fontSize: 10,
+                const TextSpan(text: 'Discover '),
+                TextSpan(
+                  text: 'trusted ',
+                  style: AppTypography.editorialItalic.copyWith(
+                    fontSize: 30,
+                    color: AppColors.accentOrange,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+                const TextSpan(text: 'Nigerian businesses.'),
               ],
             ),
           ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          // Title
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            width: 36,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppColors.accentOrange,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            'Discover Top Merchants',
-            style: AppTypography.h3.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: AppSpacing.xs),
-
-          // Subtitle
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(
-              'Shop directly from verified vendors on the ABA Marketplace. Quality products, trusted makers.',
-              style: AppTypography.bodySmall.copyWith(
-                color: Colors.white.withAlpha(200),
-                height: 1.4,
-              ),
-              textAlign: TextAlign.center,
+            'Shop directly from verified local makers, artisans, and wholesalers.',
+            style: AppTypography.bodySmall.copyWith(
+              color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
+              height: 1.4,
             ),
           ),
-
-          const SizedBox(height: AppSpacing.lg),
-
-          // Search input bar
+          const SizedBox(height: AppSpacing.md),
           _HeroSearchInput(
             query: searchQuery,
             onChanged: onSearchChanged,
           ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          // Trust highlights
-          const MerchantTrustHighlights(),
         ],
       ),
     );
@@ -151,22 +133,21 @@ class _HeroSearchInputState extends State<_HeroSearchInput> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppSpacing.avatarRadius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(40),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: isDark ? AppColors.darkFormBg : AppColors.formBg,
+        borderRadius: AppSpacing.borderRadiusMD,
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.border,
+        ),
       ),
       child: TextField(
         controller: _controller,
         onChanged: widget.onChanged,
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.onBackground),
+        style: AppTypography.bodyMedium.copyWith(
+          color: isDark ? Colors.white : AppColors.onBackground,
+        ),
         decoration: InputDecoration(
           hintText: 'Search by name, city or state...',
           hintStyle: AppTypography.bodySmall.copyWith(

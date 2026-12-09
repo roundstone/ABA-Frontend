@@ -46,6 +46,13 @@ String? appRouterRedirect(
       loc == '/about' ||
       loc == '/terms' ||
       loc == '/privacy' ||
+      loc == '/home' ||
+      loc == '/shop' ||
+      loc == '/cart' ||
+      loc == '/merchants' ||
+      loc.startsWith('/merchants/') ||
+      loc.startsWith('/product/') ||
+      loc.startsWith('/categories/') ||
       loc == '/community' ||
       loc.startsWith('/community/');
 

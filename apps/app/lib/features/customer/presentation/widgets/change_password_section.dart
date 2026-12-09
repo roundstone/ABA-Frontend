@@ -140,7 +140,7 @@ class _ChangePasswordSectionState extends ConsumerState<ChangePasswordSection> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppTextField(
-                  label: 'Current Password',
+                  label: 'Current Password *',
                   hintText: 'Enter current password',
                   controller: _currentCtrl,
                   obscureText: _obscureCurrent,
@@ -153,7 +153,7 @@ class _ChangePasswordSectionState extends ConsumerState<ChangePasswordSection> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
-                  label: 'New Password',
+                  label: 'New Password *',
                   hintText: 'Enter new password',
                   controller: _newCtrl,
                   obscureText: _obscureNew,
@@ -167,7 +167,7 @@ class _ChangePasswordSectionState extends ConsumerState<ChangePasswordSection> {
                 AuthPasswordRequirements(password: _newCtrl.text),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
-                  label: 'Confirm New Password',
+                  label: 'Confirm New Password *',
                   hintText: 'Re-enter new password',
                   controller: _confirmCtrl,
                   obscureText: _obscureConfirm,

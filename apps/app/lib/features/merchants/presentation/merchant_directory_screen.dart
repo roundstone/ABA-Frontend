@@ -30,9 +30,9 @@ class MerchantDirectoryScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF172A1D),
+        backgroundColor: isDark ? AppColors.darkBackground : AppColors.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: HugeIcon(
             icon: HugeIcons.strokeRoundedArrowLeft01,
@@ -44,17 +44,17 @@ class MerchantDirectoryScreen extends ConsumerWidget {
         ),
         title: Text(
           'Verified Businesses',
-          style: AppTypography.h4.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.h5.copyWith(
+            color: isDark ? Colors.white : AppColors.onBackground,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
           IconButton(
             tooltip: 'View Cart',
-            icon: const HugeIcon(
+            icon: HugeIcon(
               icon: HugeIcons.strokeRoundedShoppingBag01,
-              color: Colors.white,
+              color: isDark ? Colors.white : AppColors.onBackground,
             ),
             onPressed: () => context.push('/cart'),
           ),

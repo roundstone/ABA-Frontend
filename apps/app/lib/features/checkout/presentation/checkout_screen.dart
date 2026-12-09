@@ -162,18 +162,6 @@ class CheckoutScreen extends ConsumerWidget {
                   isDirectBuy: isDirectBuy,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (checkoutState.step <= 5) ...[
-                  CheckoutReferralSection(
-                    appliedReferral: checkoutState.appliedReferral,
-                    searchQuery: checkoutState.referralQuery,
-                    searchResults: checkoutState.referralSearchResults,
-                    isSearching: checkoutState.isSearchingReferral,
-                    onQueryChanged: notifier.searchReferrals,
-                    onApplyCandidate: notifier.applyReferral,
-                    onRemove: notifier.removeReferral,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
                 CheckoutSummaryCard(
                   cart: cart,
                   deliveryMethod: checkoutState.selectedDeliveryMethod,
@@ -196,9 +184,27 @@ class CheckoutScreen extends ConsumerWidget {
   }) {
     switch (checkoutState.step) {
       case 1:
-        return StepCustomerInfo(
-          initialInfo: checkoutState.customerInfo,
-          onContinue: (info) { notifier.updateCustomerInfo(info); notifier.nextStep(); },
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CheckoutReferralSection(
+              appliedReferral: checkoutState.appliedReferral,
+              searchQuery: checkoutState.referralQuery,
+              searchResults: checkoutState.referralSearchResults,
+              isSearching: checkoutState.isSearchingReferral,
+              onQueryChanged: notifier.searchReferrals,
+              onApplyCandidate: notifier.applyReferral,
+              onRemove: notifier.removeReferral,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StepCustomerInfo(
+              initialInfo: checkoutState.customerInfo,
+              onContinue: (info) {
+                notifier.updateCustomerInfo(info);
+                notifier.nextStep();
+              },
+            ),
+          ],
         );
       case 2:
         return StepDeliveryAddress(

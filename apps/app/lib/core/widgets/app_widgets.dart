@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:app/core/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -47,11 +48,35 @@ class LoadingState extends StatelessWidget {
   }
 }
 
-/// Full-screen error state with retry button.
-class ErrorState extends StatelessWidget {
+/// Full-screen error state with retry button and built-in retrying state.
+class ErrorState extends StatefulWidget {
   const ErrorState({super.key, required this.message, this.onRetry});
   final String message;
-  final VoidCallback? onRetry;
+  final FutureOr<void> Function()? onRetry;
+
+  @override
+  State<ErrorState> createState() => _ErrorStateState();
+}
+
+class _ErrorStateState extends State<ErrorState> {
+  bool _isRetrying = false;
+
+  Future<void> _handleRetry() async {
+    final retry = widget.onRetry;
+    if (retry == null || _isRetrying) return;
+    setState(() => _isRetrying = true);
+    try {
+      await Future.wait([
+        Future.sync(retry),
+        Future<void>.delayed(const Duration(milliseconds: 500)),
+      ]);
+    } finally {
+      if (mounted) {
+        setState(() => _isRetrying = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -67,13 +92,17 @@ class ErrorState extends StatelessWidget {
             ),
             AppSpacing.verticalSpaceSM,
             Text(
-              message,
+              widget.message,
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium,
             ),
-            if (onRetry != null) ...[
+            if (widget.onRetry != null) ...[
               AppSpacing.verticalSpaceMD,
-              AppButton(onPressed: onRetry, label: 'Retry'),
+              AppButton(
+                onPressed: _isRetrying ? null : _handleRetry,
+                isLoading: _isRetrying,
+                label: _isRetrying ? 'Retrying…' : 'Retry',
+              ),
             ],
           ],
         ),

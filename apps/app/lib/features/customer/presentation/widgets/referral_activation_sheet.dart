@@ -127,8 +127,8 @@ class _ReferralActivationSheetState
   }
 
   Future<void> _submitKyc() async {
-    if (_ninController.text.trim().length < 10) {
-      AppSnackbar.warning(context, 'Please enter a valid ID / NIN number.');
+    if (_ninController.text.trim().length < 8) {
+      AppSnackbar.warning(context, 'Please enter a valid identification number.');
       return;
     }
     if (!_idUploaded || !_addressUploaded) {
@@ -234,6 +234,7 @@ class _ReferralActivationSheetState
                       isSubmitting: _isSubmittingKyc, onIdTypeChanged: (v) => setState(() => _idType = v),
                       onUploadId: () => _pickDocument(true), onUploadAddress: () => _pickDocument(false),
                       onSubmit: _submitKyc,
+                      onCancel: () => Navigator.of(context).pop(),
                     ),
                   if (_step == 1)
                     ReferralPaymentStepView(isProcessing: _isProcessingPayment, onPay: _processPayment, onBack: () => setState(() => _step = 0)),

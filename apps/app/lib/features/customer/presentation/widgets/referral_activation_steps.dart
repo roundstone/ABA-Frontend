@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
-import '../../../../core/location/nigeria_location_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import 'kyc_profile_form_card.dart';
 
 class ReferralKycStepView extends StatelessWidget {
   const ReferralKycStepView({
@@ -20,6 +18,7 @@ class ReferralKycStepView extends StatelessWidget {
     required this.onUploadId,
     required this.onUploadAddress,
     required this.onSubmit,
+    this.onCancel,
     this.idFileName,
     this.addressFileName,
     this.dobController,
@@ -39,6 +38,7 @@ class ReferralKycStepView extends StatelessWidget {
   final VoidCallback onUploadId;
   final VoidCallback onUploadAddress;
   final VoidCallback onSubmit;
+  final VoidCallback? onCancel;
   final String? idFileName;
   final String? addressFileName;
   final TextEditingController? dobController;
@@ -49,47 +49,135 @@ class ReferralKycStepView extends StatelessWidget {
   final TextEditingController? lgaController;
   final bool isSubmitting;
 
+  ({
+    String label,
+    String hint,
+    TextInputType keyboardType,
+    int maxLength,
+    List<TextInputFormatter> formatters,
+  }) _idFieldSpec(String type) {
+    switch (type) {
+      case "Voter's Card":
+        return (
+          label: "VOTER'S CARD VIN",
+          hint: '19-character VIN',
+          keyboardType: TextInputType.text,
+          maxLength: 19,
+          formatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+            LengthLimitingTextInputFormatter(19),
+          ],
+        );
+      case "Driver's License":
+        return (
+          label: "DRIVER'S LICENSE NUMBER",
+          hint: 'Driver\'s license number',
+          keyboardType: TextInputType.text,
+          maxLength: 16,
+          formatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
+            LengthLimitingTextInputFormatter(16),
+          ],
+        );
+      case 'International Passport':
+        return (
+          label: 'PASSPORT NUMBER',
+          hint: '9-character passport number',
+          keyboardType: TextInputType.text,
+          maxLength: 9,
+          formatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+            LengthLimitingTextInputFormatter(9),
+          ],
+        );
+      case 'National Identity Number (NIN)':
+      default:
+        return (
+          label: 'NIN',
+          hint: '11-digit NIN',
+          keyboardType: TextInputType.number,
+          maxLength: 11,
+          formatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(11),
+          ],
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final idSpec = _idFieldSpec(idType);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.xs + 2),
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
-                color: AppColors.primary.withAlpha(25),
-                borderRadius: BorderRadius.circular(8),
+                color: AppColors.primary.withAlpha(isDark ? 45 : 22),
+                shape: BoxShape.circle,
               ),
-              child: const HugeIcon(
-                icon: HugeIcons.strokeRoundedUserCheck01,
+              child: const Icon(
+                Icons.how_to_reg_outlined,
                 color: AppColors.primary,
                 size: 20,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                'Step 1 of 2: KYC Verification',
-                style: AppTypography.h4.copyWith(fontWeight: FontWeight.w800),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Step 1 of 2: KYC Verification',
+                    style: AppTypography.h5.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Provide identity and address details to activate commission earning.',
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Provide identity and address proof to activate referral commission eligibility. Users who only shop can skip this.',
-          style: AppTypography.bodySmall.copyWith(
-            color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
-          ),
-        ),
         const SizedBox(height: AppSpacing.lg),
+        const _FieldLabel(text: 'IDENTIFICATION DOCUMENT TYPE'),
+        const SizedBox(height: AppSpacing.xs),
         DropdownButtonFormField<String>(
           initialValue: idType,
-          decoration: const InputDecoration(labelText: 'Identification Type'),
+          isExpanded: true,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: isDark ? AppColors.darkFormBg : Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: AppSpacing.borderRadiusMD,
+              borderSide: BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: AppSpacing.borderRadiusMD,
+              borderSide: BorderSide(
+                color: AppColors.primary,
+                width: 2,
+              ),
+            ),
+          ),
           items: const [
             DropdownMenuItem(
               value: 'National Identity Number (NIN)',
@@ -111,90 +199,28 @@ class ReferralKycStepView extends StatelessWidget {
           onChanged: isSubmitting
               ? null
               : (v) {
-                  if (v != null) onIdTypeChanged(v);
+                  if (v != null && v != idType) {
+                    ninController.clear();
+                    onIdTypeChanged(v);
+                  }
                 },
         ),
         const SizedBox(height: AppSpacing.md),
+        _FieldLabel(text: idSpec.label),
+        const SizedBox(height: AppSpacing.xs),
         AppTextField(
-          label: 'ID / NIN Number (11 Digits)',
-          hintText: 'e.g. 12345678901',
+          hintText: idSpec.hint,
           controller: ninController,
-          keyboardType: TextInputType.number,
-          maxLength: 11,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(11),
-          ],
+          keyboardType: idSpec.keyboardType,
+          maxLength: idSpec.maxLength,
+          inputFormatters: idSpec.formatters,
           enabled: !isSubmitting,
         ),
-        if (dobController != null && addressController != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: KycDobField(
-                  controller: dobController!,
-                  enabled: !isSubmitting,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppTextField(
-                  label: 'Nationality',
-                  hintText: 'Nigerian',
-                  controller: nationalityController,
-                  enabled: !isSubmitting,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: 'Residential Address',
-            hintText: '14 Admiralty Way',
-            controller: addressController,
-            enabled: !isSubmitting,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  label: 'City',
-                  hintText: 'Lekki',
-                  controller: cityController,
-                  enabled: !isSubmitting,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: NigeriaLocationField(
-                  label: 'State',
-                  hintText: 'Select state',
-                  controller: stateController!,
-                  enabled: !isSubmitting,
-                  onChanged: () => lgaController?.clear(),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: NigeriaLocationField(
-                  label: 'LGA',
-                  hintText: 'Select LGA',
-                  controller: lgaController!,
-                  stateController: stateController,
-                  isLga: true,
-                  enabled: !isSubmitting,
-                ),
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: AppSpacing.md),
         _uploadTile(
           title: 'Proof of Identity (Government ID)',
-          fileName: idUploaded
-              ? (idFileName ?? 'nin_slip_verified.png')
+          fileName: idUploaded && (idFileName?.isNotEmpty ?? false)
+              ? idFileName
               : null,
           onTap: onUploadId,
           isDark: isDark,
@@ -202,19 +228,39 @@ class ReferralKycStepView extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         _uploadTile(
           title: 'Proof of Address (Utility Bill)',
-          fileName: addressUploaded
-              ? (addressFileName ?? 'electric_bill.png')
+          fileName: addressUploaded && (addressFileName?.isNotEmpty ?? false)
+              ? addressFileName
               : null,
           onTap: onUploadAddress,
           isDark: isDark,
         ),
-        const SizedBox(height: AppSpacing.xl),
-        AppButton.primary(
-          label: isSubmitting
-              ? 'Submitting KYC...'
-              : 'Continue to Activation Fee',
-          isLoading: isSubmitting,
-          onPressed: isSubmitting ? null : onSubmit,
+        const SizedBox(height: AppSpacing.lg),
+        Divider(
+          height: 1,
+          color: isDark ? AppColors.darkBorder : AppColors.border,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: AppButton.outlined(
+                label: 'Cancel',
+                onPressed: isSubmitting
+                    ? null
+                    : (onCancel ?? () => Navigator.of(context).pop()),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: 4,
+              child: AppButton.primary(
+                label: isSubmitting ? 'Submitting...' : 'Continue to Fee Payment',
+                isLoading: isSubmitting,
+                onPressed: isSubmitting ? null : onSubmit,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -226,23 +272,31 @@ class ReferralKycStepView extends StatelessWidget {
     required VoidCallback onTap,
     required bool isDark,
   }) {
+    final hasFile = fileName != null && fileName.isNotEmpty;
     return InkWell(
       onTap: isSubmitting ? null : onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: AppSpacing.borderRadiusMD,
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 14,
+        ),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF282828) : AppColors.surface2,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: isDark ? Colors.white10 : AppColors.border),
+          color: isDark ? AppColors.darkFormBg : AppColors.surface2,
+          borderRadius: AppSpacing.borderRadiusMD,
+          border: Border.all(
+            color: hasFile
+                ? AppColors.success.withAlpha(120)
+                : (isDark ? AppColors.darkBorder : AppColors.border),
+          ),
         ),
         child: Row(
           children: [
             HugeIcon(
-              icon: fileName != null
+              icon: hasFile
                   ? HugeIcons.strokeRoundedCheckmarkCircle02
-                  : HugeIcons.strokeRoundedUpload01,
-              color: fileName != null ? AppColors.success : AppColors.grey,
+                  : HugeIcons.strokeRoundedFile01,
+              color: hasFile ? AppColors.success : AppColors.grey,
               size: 20,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -252,23 +306,57 @@ class ReferralKycStepView extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTypography.caption.copyWith(
+                    style: AppTypography.bodySmall.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
-                    fileName ?? 'Tap to select document',
+                    hasFile ? fileName : 'Click to select document',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
-                      color: fileName != null
+                      color: hasFile
                           ? AppColors.success
-                          : (isDark ? Colors.white38 : AppColors.grey),
+                          : (isDark ? AppColors.darkTextSecondary : AppColors.grey),
                     ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedUpload01,
+              color: hasFile ? AppColors.success : AppColors.grey,
+              size: 18,
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        text: text,
+        style: AppTypography.label.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
+        ),
+        children: const [
+          TextSpan(
+            text: ' *',
+            style: TextStyle(color: AppColors.error),
+          ),
+        ],
       ),
     );
   }

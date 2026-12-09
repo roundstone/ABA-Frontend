@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../core/network/api_error.dart';
+import '../../../core/providers/shared_preferences_provider.dart';
 import '../../../core/router/safe_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -12,6 +13,7 @@ import '../../wallet/application/wallet_providers.dart';
 import '../application/referral_activation_provider.dart';
 import '../data/kyc_service.dart';
 import '../domain/kyc_models.dart';
+import 'widgets/kyc_modals.dart';
 import 'widgets/kyc_profile_form_card.dart';
 import 'widgets/kyc_status_cards.dart';
 import 'widgets/referral_activation_card.dart';
@@ -144,6 +146,13 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
           onPressed: () => context.popOrGo('/settings'),
         ),
         title: const Text('KYC Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'How Referrals & KYC Work',
+            icon: const Icon(Icons.info_outline, size: 20),
+            onPressed: () => showKycReferralExplainerModal(context),
+          ),
+        ],
       ),
       body: profileAsync.when(
         loading: () => const LoadingState(message: 'Loading KYC profile...'),
@@ -153,6 +162,19 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
         ),
         data: (profile) {
           _syncForm(profile);
+          if (profile?.isApproved == true && auth.user != null) {
+            final prefs = ref.read(sharedPreferencesProvider);
+            final introKey = 'kyc_unlocked_intro_shown_${auth.user!.id}';
+            if (prefs != null && !(prefs.getBool(introKey) ?? false)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) async {
+                if (!mounted) return;
+                await prefs.setBool(introKey, true);
+                if (context.mounted) {
+                  await showKycUnlockedIntroModal(context);
+                }
+              });
+            }
+          }
           final isEditable = profile == null || profile.isEditable;
           final isPaid = (profile?.isActivationPaid ?? false) ||
               (creditAsync.valueOrNull?.isActivated ?? false);
@@ -182,7 +204,20 @@ class _KycProfileScreenState extends ConsumerState<KycProfileScreen> {
                   'Provide your identity and address details for account verification.',
                   style: AppTypography.bodySmall.copyWith(color: AppColors.grey),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.help_outline, size: 16),
+                    label: const Text('How Referrals & KYC Work'),
+                    onPressed: () => showKycReferralExplainerModal(context),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 const ReferralActivationCard(showKycProfileLink: false),
                 const SizedBox(height: AppSpacing.md),
                 KycStatusCard(

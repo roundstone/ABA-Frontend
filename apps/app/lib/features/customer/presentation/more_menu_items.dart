@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../core/theme/app_colors.dart';
+import '../application/referral_activation_provider.dart';
 
 class MoreMenuItem {
   const MoreMenuItem({
@@ -27,6 +28,7 @@ List<MoreMenuItem> buildMoreMenuItems({
   required WidgetRef ref,
 }) {
   final logoutItem = _buildLogoutItem(ref);
+  final isKycApproved = ref.watch(isKycApprovedProvider);
 
   return [
     const MoreMenuItem(
@@ -60,12 +62,13 @@ List<MoreMenuItem> buildMoreMenuItems({
     //   color: Color(0xFFF59E0B),
     //   route: '/rewards',
     // ),
-    const MoreMenuItem(
-      icon: HugeIcons.strokeRoundedNetwork,
-      label: 'Referrals',
-      color: Color(0xFFEC4899),
-      route: '/referrals',
-    ),
+    if (isKycApproved)
+      const MoreMenuItem(
+        icon: HugeIcons.strokeRoundedNetwork,
+        label: 'Referrals',
+        color: Color(0xFFEC4899),
+        route: '/referrals',
+      ),
     const MoreMenuItem(
       icon: HugeIcons.strokeRoundedShieldKey,
       label: 'KYC Verification',

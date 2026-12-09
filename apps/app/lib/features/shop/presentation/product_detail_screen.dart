@@ -11,6 +11,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/shop_providers.dart';
 import '../domain/shop_entities.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/presentation/widgets/login_required_modal.dart';
 import '../../merchants/application/merchant_providers.dart';
 import '../../merchants/domain/merchant_entities.dart';
 import '../../wishlist/application/wishlist_providers.dart';
@@ -590,7 +592,14 @@ class _ProductDetailBody extends ConsumerWidget {
                   AppButton.primary(
                     label: 'Buy It Now',
                     onPressed: product.inStock
-                        ? () {
+                        ? () async {
+                            if (!ref.read(isAuthenticatedProvider)) {
+                              await showCheckoutLoginModal(
+                                context,
+                                redirectPath: '/product/${product.id}',
+                              );
+                              return;
+                            }
                             final directItem = CartItem(
                               product: product,
                               quantity: effectiveQty,

@@ -30,18 +30,20 @@ class NotificationsScreen extends ConsumerWidget {
           ),
           tooltip: 'Back',
           onPressed: () {
-            final fallback = ref.read(authStateProvider).isMerchant ? '/merchant' : '/home';
+            final fallback = ref.read(authStateProvider).isMerchant
+                ? '/merchant'
+                : '/home';
             context.popOrGo(fallback);
           },
         ),
         title: const Text('Notifications'),
         elevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.tune, size: 20),
-            tooltip: 'Push Diagnostics & Test',
-            onPressed: () => NotificationDebugSheet.show(context),
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.tune, size: 20),
+          //   tooltip: 'Push Diagnostics & Test',
+          //   onPressed: () => NotificationDebugSheet.show(context),
+          // ),
           if (notifications.any((n) => !n.isRead))
             TextButton(
               onPressed: () {
@@ -55,7 +57,9 @@ class NotificationsScreen extends ConsumerWidget {
         canPop: context.canPopSafely,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-          final fallback = ref.read(authStateProvider).isMerchant ? '/merchant' : '/home';
+          final fallback = ref.read(authStateProvider).isMerchant
+              ? '/merchant'
+              : '/home';
           context.popOrGo(fallback);
         },
         child: notifications.isEmpty

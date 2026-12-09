@@ -70,14 +70,16 @@ class WalletBalanceCard extends StatelessWidget {
           AppSpacing.verticalSpaceXS,
           _buildAmountSection(),
           AppSpacing.verticalSpaceXS,
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
             children: [
               const HugeIcon(
                 icon: HugeIcons.strokeRoundedShoppingBag01,
                 color: Color(0xFFFBBF24),
                 size: 14,
               ),
-              const SizedBox(width: 4),
               Text(
                 'Credits: ',
                 style: AppTypography.caption.copyWith(color: Colors.white70),
@@ -99,7 +101,7 @@ class WalletBalanceCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 2),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                 decoration: BoxDecoration(
@@ -186,11 +188,20 @@ class WalletBalanceCard extends StatelessWidget {
 
     if (isLoading && info != null) {
       return Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            formatNaira(info!.balance),
-            style: AppTypography.h3.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatNaira(info!.balance),
+                maxLines: 1,
+                style: AppTypography.h3.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           const SizedBox(
@@ -234,9 +245,20 @@ class WalletBalanceCard extends StatelessWidget {
       );
     }
 
-    return Text(
-      formatNaira(info?.balance ?? 0.0),
-      style: AppTypography.h3.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+    return SizedBox(
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          formatNaira(info?.balance ?? 0.0),
+          maxLines: 1,
+          style: AppTypography.h3.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
     );
   }
 }

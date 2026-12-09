@@ -9,6 +9,8 @@ import '../../shop/domain/shop_entities.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/presentation/widgets/login_required_modal.dart';
 import 'widgets/cart_item_tile.dart';
 import 'widgets/cart_order_summary.dart';
 
@@ -121,6 +123,10 @@ class _CartBody extends ConsumerWidget {
         CartOrderSummary(
           cart: cart,
           onCheckout: () async {
+            if (!ref.read(isAuthenticatedProvider)) {
+              await showCheckoutLoginModal(context);
+              return;
+            }
             final avail = await notifier.checkAvailability();
             if (!context.mounted) return;
             if (!avail.isAvailable) {

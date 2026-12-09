@@ -118,18 +118,18 @@ class KycProfileFormCard extends StatelessWidget {
           KycDobField(
             controller: dobCtrl,
             enabled: isEditable,
-            label: 'Date of birth',
+            label: 'Date of birth *',
             onTap: onPickDob,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Nationality',
+            label: 'Nationality *',
             controller: nationalityCtrl,
             enabled: isEditable,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Residential address',
+            label: 'Residential address *',
             controller: addressCtrl,
             enabled: isEditable,
           ),
@@ -138,7 +138,7 @@ class KycProfileFormCard extends StatelessWidget {
             children: [
               Expanded(
                 child: AppTextField(
-                  label: 'City',
+                  label: 'City *',
                   controller: cityCtrl,
                   enabled: isEditable,
                 ),
@@ -146,7 +146,7 @@ class KycProfileFormCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: NigeriaLocationField(
-                  label: 'State',
+                  label: 'State *',
                   hintText: 'Select state',
                   controller: stateCtrl,
                   enabled: isEditable,

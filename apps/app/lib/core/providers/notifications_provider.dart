@@ -48,40 +48,7 @@ class AppNotification {
 }
 
 class NotificationsNotifier extends StateNotifier<List<AppNotification>> {
-  NotificationsNotifier()
-      : super([
-          const AppNotification(
-            id: 'notif-1',
-            title: 'Order Delivered',
-            body: 'Your order #ORD-2026-E4F2A has been successfully delivered.',
-            time: '2 hours ago',
-            isRead: false,
-            icon: HugeIcons.strokeRoundedPackage,
-            color: AppColors.success,
-            route: '/account/orders/ORD-2026-E4F2A',
-          ),
-          const AppNotification(
-            id: 'notif-2',
-            title: 'Points Earned',
-            body: 'You earned +50 points for leaving a product review.',
-            time: '1 day ago',
-            isRead: false,
-            icon: HugeIcons.strokeRoundedAward01,
-            color: Color(0xFFF59E0B),
-            route: '/rewards',
-          ),
-          const AppNotification(
-            id: 'notif-3',
-            title: 'Wallet Funded',
-            body:
-                '₦ 25,000.00 has been credited to your wallet via Bank Transfer.',
-            time: '3 days ago',
-            isRead: true,
-            icon: HugeIcons.strokeRoundedWallet01,
-            color: AppColors.primary,
-            route: '/wallet',
-          ),
-        ]);
+  NotificationsNotifier() : super([]);
 
   void markAsRead(String id) {
     state = [
@@ -105,8 +72,8 @@ class NotificationsNotifier extends StateNotifier<List<AppNotification>> {
 
 final notificationsProvider =
     StateNotifierProvider<NotificationsNotifier, List<AppNotification>>((ref) {
-  return NotificationsNotifier();
-});
+      return NotificationsNotifier();
+    });
 
 final unreadNotificationsCountProvider = Provider<int>((ref) {
   final notifs = ref.watch(notificationsProvider);

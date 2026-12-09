@@ -5,7 +5,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/customer_registration_validator.dart';
-import 'referral_signup_field.dart';
 
 class CustomerRegisterFields extends StatefulWidget {
   const CustomerRegisterFields({
@@ -149,7 +148,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
     return Column(
       children: [
         AppTextField(
-          label: 'Full Name',
+          label: 'Full Name *',
           hintText: 'e.g. David Osagie Enabulele',
           controller: widget.nameController,
           validator: _validateName,
@@ -162,7 +161,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
-          label: 'Username',
+          label: 'Username *',
           hintText: 'Enter your username',
           controller: widget.usernameController,
           validator: _validateUsername,
@@ -175,7 +174,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
-          label: 'Email Address',
+          label: 'Email Address *',
           hintText: 'Enter your email',
           controller: widget.emailController,
           keyboardType: TextInputType.emailAddress,
@@ -194,7 +193,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
-          label: 'Phone Number',
+          label: 'Phone Number *',
           hintText: 'Enter your phone number',
           controller: widget.phoneController,
           keyboardType: TextInputType.phone,
@@ -208,7 +207,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
-          label: 'Password',
+          label: 'Password *',
           hintText: 'Create a secure password',
           controller: widget.passwordController,
           obscureText: widget.obscurePassword,
@@ -233,7 +232,7 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
         _buildPasswordGuide(),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
-          label: 'Confirm Password',
+          label: 'Confirm Password *',
           hintText: 'Re-enter your password',
           controller: widget.confirmPasswordController,
           obscureText: widget.obscureConfirmPassword,
@@ -284,8 +283,6 @@ class _CustomerRegisterFieldsState extends State<CustomerRegisterFields> {
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
-        ReferralSignupField(controller: widget.referralController),
       ],
     );
   }

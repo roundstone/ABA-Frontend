@@ -33,18 +33,29 @@ class DashboardHeader extends ConsumerWidget {
         : profile.initials;
 
     return SliverAppBar(
-      expandedHeight: 150,
+      expandedHeight: 148,
       pinned: true,
       stretch: true,
-      backgroundColor: isDark ? const Color(0xFF141E17) : AppColors.primary,
-      leading: IconButton(
-        icon: HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowLeft01,
-            color: isDark ? Colors.white : AppColors.onBackground,
-            size: 20,
+      elevation: 0,
+      backgroundColor: isDark ? const Color(0xFF0E1D12) : AppColors.primary,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: AppSpacing.xs),
+        child: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white.withAlpha(24),
+              shape: BoxShape.circle,
+            ),
+            child: const HugeIcon(
+              icon: HugeIcons.strokeRoundedArrowLeft01,
+              color: Colors.white,
+              size: 18,
+            ),
           ),
-        tooltip: 'Back',
-        onPressed: () => context.popOrGo('/home'),
+          tooltip: 'Back',
+          onPressed: () => context.popOrGo('/home'),
+        ),
       ),
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
@@ -52,73 +63,81 @@ class DashboardHeader extends ConsumerWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: isDark
-                  ? [const Color(0xFF141E17), const Color(0xFF0F1712)]
-                  : [AppColors.primary, const Color(0xFF243B2A)],
+                  ? [const Color(0xFF0E1D12), const Color(0xFF071109)]
+                  : [AppColors.primary, const Color(0xFF064E1B)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
           child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                0,
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Colors.white.withAlpha(40),
-                    child: Text(
-                      initials,
-                      style: AppTypography.h5.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withAlpha(110),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Colors.white.withAlpha(32),
+                        child: Text(
+                          initials,
+                          style: AppTypography.h5.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Welcome back,',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: Colors.white.withAlpha(190),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Welcome back,',
+                            style: AppTypography.editorialItalic.copyWith(
+                              color: Colors.white.withAlpha(215),
+                              fontSize: 15,
+                            ),
                           ),
-                        ),
-                        Text(
-                          displayName,
-                          style: AppTypography.h4.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                          Text(
+                            displayName,
+                            style: AppTypography.h3.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const NotificationIconButton(color: Colors.white),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-      title: Text(
-        'Dashboard',
-        style: AppTypography.h6.copyWith(
-          color: cs.onPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
       actionsIconTheme: IconThemeData(color: cs.onPrimary),
       actions: [
+        const NotificationIconButton(color: Colors.white),
         IconButton(
           icon: const HugeIcon(
             icon: HugeIcons.strokeRoundedLogout01,
@@ -126,8 +145,9 @@ class DashboardHeader extends ConsumerWidget {
             size: AppSpacing.iconSizeMD,
           ),
           tooltip: 'Logout',
-          onPressed: () =>  confirmLogout(context, ref),
+          onPressed: () => confirmLogout(context, ref),
         ),
+        const SizedBox(width: AppSpacing.xs),
       ],
     );
   }

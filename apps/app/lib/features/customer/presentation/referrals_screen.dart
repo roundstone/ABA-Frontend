@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_widgets.dart';
+import 'widgets/kyc_modals.dart';
 import 'widgets/referral_activation_card.dart';
 import 'widgets/referral_invite_card.dart';
 import 'widgets/referral_kpi_cards.dart';
@@ -31,6 +32,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
   Widget build(BuildContext context) {
     final asyncData = ref.watch(referralDataProvider);
     final activationState = ref.watch(referralActivationProvider);
+    final isKycApproved = ref.watch(isKycApprovedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final resolvedCode =
@@ -60,7 +62,9 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
           },
         ),
         title: const Text('Referral Network'),
-        actions: [
+        actions: !isKycApproved
+            ? null
+            : [
           IconButton(
             tooltip: 'Marketer Tree',
             icon: HugeIcon(
@@ -100,7 +104,9 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
-      body: PopScope(
+      body: !isKycApproved
+          ? const KycLockedGateView(featureName: 'Referrals & Earnings')
+          : PopScope(
         canPop: context.canPopSafely,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;

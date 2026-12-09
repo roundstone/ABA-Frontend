@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../customer/application/referral_activation_provider.dart';
+import '../../customer/presentation/widgets/kyc_modals.dart';
 import '../application/wallet_providers.dart';
 import 'widgets/fund_wallet_sheet.dart';
 import 'widgets/manage_bank_accounts_sheet.dart';
@@ -25,6 +27,7 @@ class WalletScreen extends ConsumerWidget {
     final walletInfoAsync = ref.watch(walletInfoProvider);
     final shoppingCreditsAsync = ref.watch(shoppingCreditsProvider);
     final filter = ref.watch(walletFilterProvider);
+    final isKycApproved = ref.watch(isKycApprovedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -53,26 +56,30 @@ class WalletScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        actions: [
-          IconButton(
-            onPressed: () => ManageBankAccountsSheet.show(context),
-            icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedBank,
-              color: AppColors.grey,
-            ),
-            tooltip: 'Bank Accounts',
-          ),
-          IconButton(
-            onPressed: () => PayoutsHistorySheet.show(context),
-            icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedInvoice01,
-              color: AppColors.grey,
-            ),
-            tooltip: 'Payouts History',
-          ),
-        ],
+        actions: isKycApproved
+            ? [
+                IconButton(
+                  onPressed: () => ManageBankAccountsSheet.show(context),
+                  icon: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedBank,
+                    color: AppColors.grey,
+                  ),
+                  tooltip: 'Bank Accounts',
+                ),
+                IconButton(
+                  onPressed: () => PayoutsHistorySheet.show(context),
+                  icon: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedInvoice01,
+                    color: AppColors.grey,
+                  ),
+                  tooltip: 'Payouts History',
+                ),
+              ]
+            : null,
       ),
-      body: PopScope(
+      body: !isKycApproved
+          ? const KycLockedGateView(featureName: 'Wallet & Bank Accounts')
+          : PopScope(
         canPop: context.canPopSafely,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;

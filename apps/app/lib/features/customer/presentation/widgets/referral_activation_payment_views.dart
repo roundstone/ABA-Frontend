@@ -25,73 +25,169 @@ class ReferralPaymentStepView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.xs + 2),
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFC28B38).withAlpha(25),
-                borderRadius: BorderRadius.circular(8),
+                color: AppColors.primary.withAlpha(isDark ? 45 : 20),
+                shape: BoxShape.circle,
               ),
               child: const HugeIcon(
                 icon: HugeIcons.strokeRoundedCoins01,
-                color: Color(0xFFC28B38),
-                size: 20,
+                color: AppColors.primary,
+                size: 18,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                'Step 2 of 2: Activation Fee',
-                style: AppTypography.h4.copyWith(fontWeight: FontWeight.w800),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Step 2 of 2: Activation Fee',
+                    style: AppTypography.h5.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Membership registration payment to unlock commissions.',
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
+        Divider(
+          height: 1,
+          color: isDark ? AppColors.darkBorder : AppColors.border,
+        ),
+        const SizedBox(height: AppSpacing.md),
         Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: const Color(0xFFC28B38).withAlpha(isDark ? 30 : 15),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFC28B38).withAlpha(80)),
+            color: isDark ? AppColors.darkSurface : Colors.white,
+            borderRadius: AppSpacing.borderRadiusMD,
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.border,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Registration Fee: ₦5,000',
-                style: AppTypography.h3.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFFC28B38),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Registration Fee:',
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    '₦5,000',
+                    style: AppTypography.h3.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: isDark ? AppColors.darkSuccess : AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkFormBg : AppColors.surface2,
+                  borderRadius: AppSpacing.borderRadiusSM,
+                  border: Border.all(
+                    color: isDark ? AppColors.darkBorder : AppColors.border,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedShoppingBag01,
+                      color: isDark ? Colors.white : AppColors.onBackground,
+                      size: 18,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '100% Credited to Your Shopping Wallet!',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Your ₦5,000 fee is credited immediately to your Naijahands wallet. It cannot be withdrawn, but you can use it anytime to purchase any products across Naijahands.',
+                            style: AppTypography.caption.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.grey,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '100% Credited to Your Shopping Wallet!',
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Your fee is credited immediately to your Naijahands wallet. It cannot be withdrawn, but you can use it anytime to purchase any products across Naijahands.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
-                  height: 1.4,
-                ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Icon(
+                    Icons.verified_user_outlined,
+                    size: 14,
+                    color: isDark ? AppColors.darkTextSecondary : AppColors.grey,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Secure checkout • Instant activation upon payment completion',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 11,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.grey,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        AppButton.primary(
-          label: 'Pay ₦5,000 & Activate Referral Earning',
-          isLoading: isProcessing,
-          onPressed: onPay,
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: AppButton.outlined(
+                label: '← Back to KYC',
+                onPressed: isProcessing ? null : onBack,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: 3,
+              child: AppButton.primary(
+                label: 'Pay ₦5,000 & Activate',
+                isLoading: isProcessing,
+                onPressed: isProcessing ? null : onPay,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton.text(label: 'Back to KYC', onPressed: onBack),
       ],
     );
   }

@@ -102,19 +102,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final badgeColor = _isMerchant ? AppColors.success : AppColors.info;
-    final badgeText =
-        _isMerchant ? 'MERCHANT & SELLER PORTAL' : 'CUSTOMER PORTAL';
+    const badgeText = '';
     final title = _isMerchant ? 'Merchant Sign In' : 'Welcome Back';
     final subtitle = _isMerchant
         ? 'Access your vendor orders, inventory catalog, and in-store POS.'
         : 'Sign in to manage your orders, referrals, and wallet balance.';
-    final identifierLabel =
-        _isMerchant ? 'Business Email or Phone' : 'Email or Phone';
+    final identifierLabel = _isMerchant
+        ? 'Business Email or Phone'
+        : 'Email or Phone';
     final identifierHint = _isMerchant
         ? 'Enter business email or phone'
         : 'Enter your email or phone';
-    final submitButtonLabel =
-        _isMerchant ? 'Sign In to Merchant Hub' : 'Sign In';
+    final submitButtonLabel = _isMerchant
+        ? 'Sign In to Merchant Hub'
+        : 'Sign In';
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
@@ -132,28 +133,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 const Center(child: NaijahandsLogo(fontSize: 32)),
                 const SizedBox(height: AppSpacing.md),
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor.withAlpha(isDark ? 40 : 20),
-                      borderRadius: AppSpacing.avatarRadius,
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: AppTypography.caption.copyWith(
-                        color: badgeColor,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
                 Text(
                   title,
                   style: AppTypography.h3.copyWith(fontWeight: FontWeight.w800),
@@ -178,7 +157,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ref.read(authStateProvider.notifier).clearError(),
                   ),
                 AppTextField(
-                  label: identifierLabel,
+                  label: '$identifierLabel *',
                   hintText: identifierHint,
                   controller: _identifierController,
                   keyboardType: TextInputType.emailAddress,
@@ -187,7 +166,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   enableSuggestions: false,
-                  autofillHints: const [AutofillHints.username, AutofillHints.email],
+                  autofillHints: const [
+                    AutofillHints.username,
+                    AutofillHints.email,
+                  ],
                   prefixIcon: const HugeIcon(
                     icon: HugeIcons.strokeRoundedMail01,
                     color: AppColors.grey,
@@ -196,7 +178,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
-                  label: 'Password',
+                  label: 'Password *',
                   hintText: 'Enter your password',
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -262,7 +244,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           context.go('/merchants/onboarding');
                         } else {
                           final redirect = _redirectTarget;
-                          final suffix = (redirect != null && redirect.isNotEmpty)
+                          final suffix =
+                              (redirect != null && redirect.isNotEmpty)
                               ? '?redirect=${Uri.encodeComponent(redirect)}'
                               : '';
                           context.go('/register/customer$suffix');
@@ -285,7 +268,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Text(
                         'Looking to buy products? Sign in as Customer',
                         style: AppTypography.caption.copyWith(
-                          color: isDark ? AppColors.secondary : AppColors.primary,
+                          color: isDark
+                              ? AppColors.secondary
+                              : AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

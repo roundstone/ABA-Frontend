@@ -320,3 +320,8 @@ final kycDocumentsProvider =
   ref.onDispose(timer.cancel);
   return ref.watch(kycServiceProvider).getDocuments();
 });
+
+final isKycApprovedProvider = Provider<bool>((ref) {
+  final profile = ref.watch(optionalKycProfileProvider).valueOrNull;
+  return profile?.isApproved ?? false;
+});

@@ -237,18 +237,18 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
                 ),
 
               // ── Bottom Sections
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xl),
-                  child: PopularBrands(onSelect: _onSearchQuery),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                  child: RelatedSearches(onSelect: _onSearchQuery),
-                ),
-              ),
+              // SliverToBoxAdapter(
+              //   child: Padding(
+              //     padding: const EdgeInsets.only(top: AppSpacing.xl),
+              //     child: PopularBrands(onSelect: _onSearchQuery),
+              //   ),
+              // ),
+              // SliverToBoxAdapter(
+              //   child: Padding(
+              //     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              //     child: RelatedSearches(onSelect: _onSearchQuery),
+              //   ),
+              // ),
               const SliverToBoxAdapter(
                 child: SizedBox(height: 120), // Clearance for floating nav bar
               ),
