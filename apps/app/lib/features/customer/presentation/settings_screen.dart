@@ -93,20 +93,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               trailing: const Icon(Icons.chevron_right, size: 20),
               onTap: () => showThemeModeDialog(context, ref),
             ),
-            SwitchListTile.adaptive(
-              title: const Text('Push Notifications'),
-              subtitle: const Text('Order tracking and promo alerts'),
-              value: _pushNotifications,
-              onChanged: (v) {
-                setState(() => _pushNotifications = v);
-                final isMerchant = ref.read(authStateProvider).isMerchant;
-                NotificationTopicsService.instance.syncUserTopics(
-                  isMerchant: isMerchant,
-                  promotionsEnabled: v,
-                  ordersEnabled: v,
-                );
-              },
-            ),
+            // SwitchListTile.adaptive(
+            //   title: const Text('Push Notifications'),
+            //   subtitle: const Text('Order tracking and promo alerts'),
+            //   value: _pushNotifications,
+            //   onChanged: (v) {
+            //     setState(() => _pushNotifications = v);
+            //     final isMerchant = ref.read(authStateProvider).isMerchant;
+            //     NotificationTopicsService.instance.syncUserTopics(
+            //       isMerchant: isMerchant,
+            //       promotionsEnabled: v,
+            //       ordersEnabled: v,
+            //     );
+            //   },
+            // ),
             // ListTile(
             //   leading: const Icon(
             //     Icons.notifications_active_outlined,
@@ -150,45 +150,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: () => context.push('/account/kyc'),
             ),
             const ChangePasswordSection(),
-            ListTile(
-              leading: const Icon(Icons.mark_email_read_outlined, size: 20),
-              title: const Text('Send password reset email'),
-              subtitle: Text(
-                user?.email.isNotEmpty == true
-                    ? 'Email a reset link to ${user!.email}'
-                    : 'Send a reset link to your registered email',
-              ),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () async {
-                final email = user?.email.trim() ?? '';
-                if (email.isEmpty) {
-                  context.push('/forgot-password?role=customer');
-                  return;
-                }
-                final ok = await ref
-                    .read(authStateProvider.notifier)
-                    .forgotPassword(email);
-                if (!context.mounted) return;
-                if (ok) {
-                  AppSnackbar.success(
-                    context,
-                    'Password reset email sent to $email.',
-                  );
-                } else {
-                  final err = ref.read(authStateProvider).errorMessage ??
-                      'Could not send password reset email.';
-                  AppSnackbar.error(context, err);
-                }
-              },
-            ),
-            const SizedBox(height: AppSpacing.md),
 
+            // ListTile(
+            //   leading: const Icon(Icons.mark_email_read_outlined, size: 20),
+            //   title: const Text('Send password reset email'),
+            //   subtitle: Text(
+            //     user?.email.isNotEmpty == true
+            //         ? 'Email a reset link to ${user!.email}'
+            //         : 'Send a reset link to your registered email',
+            //   ),
+            //   trailing: const Icon(Icons.chevron_right, size: 20),
+            //   onTap: () async {
+            //     final email = user?.email.trim() ?? '';
+            //     if (email.isEmpty) {
+            //       context.push('/forgot-password?role=customer');
+            //       return;
+            //     }
+            //     final ok = await ref
+            //         .read(authStateProvider.notifier)
+            //         .forgotPassword(email);
+            //     if (!context.mounted) return;
+            //     if (ok) {
+            //       AppSnackbar.success(
+            //         context,
+            //         'Password reset email sent to $email.',
+            //       );
+            //     } else {
+            //       final err = ref.read(authStateProvider).errorMessage ??
+            //           'Could not send password reset email.';
+            //       AppSnackbar.error(context, err);
+            //     }
+            //   },
+            // ),
+            // const SizedBox(height: AppSpacing.md),
             const _SectionTitle(title: 'About & Support'),
             ListTile(
               leading: const Icon(Icons.help_outline, size: 20),
               title: const Text('Help & Customer Support'),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () {},
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () =>
+                  ExternalLinks.openUrl(context, ExternalLinks.supportUrl),
             ),
             ListTile(
               leading: const Icon(Icons.description_outlined, size: 20),

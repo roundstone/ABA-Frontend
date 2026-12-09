@@ -10,6 +10,7 @@ class ExternalLinks {
   static const String privacyUrl = 'https://naijahands.com/privacy';
   static const String merchantOnboardingUrl =
       'https://naijahands.com/merchants/onboarding';
+  static const String supportUrl = 'https://naijahands.com/contact';
 
   static Future<void> openUrl(BuildContext context, String url) async {
     final uri = Uri.parse(url);
