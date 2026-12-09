@@ -110,17 +110,17 @@ class _HomeBody extends ConsumerWidget {
         slivers: [
           SliverAppBar(
             floating: true,
-            leading: context.canPopSafely
-                ? IconButton(
-                    tooltip: 'Back',
-                    icon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowLeft01,
-                      color: isDark ? Colors.white : AppColors.onBackground,
-                      size: 20,
-                    ),
-                    onPressed: () => context.popOrGo('/home'),
-                  )
-                : null,
+            // leading: context.canPopSafely
+            //     ? IconButton(
+            //         tooltip: 'Back',
+            //         icon: HugeIcon(
+            //           icon: HugeIcons.strokeRoundedArrowLeft01,
+            //           color: isDark ? Colors.white : AppColors.onBackground,
+            //           size: 20,
+            //         ),
+            //         onPressed: () => context.popOrGo('/home'),
+            //       )
+            //     : null,
             title: const NaijahandsLogo(fontSize: 22),
             centerTitle: false,
             actions: [

@@ -148,7 +148,7 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
                   ),
                 ),
               ),
-
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
               // ── Category chips
               SliverToBoxAdapter(
                 child: CategoryChipBar(
